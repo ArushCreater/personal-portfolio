@@ -24,7 +24,7 @@ export default function HomePage() {
       <Navbar />
 
       <main>
-        {/* HERO — Full-bleed 3D ridge & solar corona + Inveniam viam. */}
+        {/* HERO: Full-bleed 3D ridge & solar corona + Inveniam viam. */}
         <section
           data-theme="dark"
           className="relative min-h-[94vh] flex flex-col justify-between bg-[#06050d] text-white overflow-hidden"
@@ -87,7 +87,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* THE JOURNEY — Visual-dominant 3D dot-matrix spreads + ultra-scannable copy */}
+        {/* THE JOURNEY: Visual-dominant 3D dot-matrix spreads + ultra-scannable copy */}
         <section
           id="journey"
           data-theme="dark"
@@ -103,7 +103,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* 01 · 2023 — Rotating 3D Earth */}
+          {/* 01 · 2023: Rotating 3D Earth */}
           <div className="mx-auto max-w-[1280px] px-5 sm:px-8 py-16 sm:py-24 border-b border-white/10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-7 aspect-[16/10] bg-[#06050d] border border-white/10 overflow-hidden">
@@ -122,20 +122,20 @@ export default function HomePage() {
                 </p>
                 <ul className="space-y-2.5 text-[14.5px] text-[#c8c3d8] border-t border-white/10 pt-5">
                   <li>
-                    <strong className="text-white font-medium">AI4Oceans</strong> — led AI ocean-cleanup project (Max Potential &apos;23).
+                    <strong className="text-white font-medium">AI4Oceans:</strong> led AI ocean-cleanup project (Max Potential &apos;23).
                   </li>
                   <li>
-                    <strong className="text-white font-medium">UN Youth Australia</strong> — high school civic &amp; policy programs.
+                    <strong className="text-white font-medium">UN Youth Australia:</strong> high school civic &amp; policy programs.
                   </li>
                   <li>
-                    <strong className="text-white font-medium">The habit</strong> — define the need, build simply, test properly.
+                    <strong className="text-white font-medium">The habit:</strong> define the need, build simply, test properly.
                   </li>
                 </ul>
               </div>
             </div>
           </div>
 
-          {/* 02 · 2025 — 3D Neural Wave */}
+          {/* 02 · 2025: 3D Neural Wave */}
           <div className="mx-auto max-w-[1280px] px-5 sm:px-8 py-16 sm:py-24 border-b border-white/10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-5 space-y-5 lg:order-1 order-2">
@@ -150,16 +150,16 @@ export default function HomePage() {
                 </p>
                 <ul className="space-y-2.5 text-[14.5px] text-[#c8c3d8] border-t border-white/10 pt-5">
                   <li>
-                    <strong className="text-white font-medium">120+ staff</strong> — sole backend designer for internal AI coding platform, cleared for federal cyber &amp; AI governance.
+                    <strong className="text-white font-medium">120+ staff:</strong> sole backend designer for internal AI coding platform, cleared for federal cyber &amp; AI governance.
                   </li>
                   <li>
-                    <strong className="text-white font-medium">A$76k/yr saved</strong> — automated AWS resource tagging for per-team cost attribution.
+                    <strong className="text-white font-medium">A$76k/yr saved:</strong> automated AWS resource tagging for per-team cost attribution.
                   </li>
                   <li>
-                    <strong className="text-white font-medium">Production stack</strong> — MCP/RAG assistants &amp; observability, K8s dev envs, emergency SMS, post-quantum TLS 1.3.
+                    <strong className="text-white font-medium">Production stack:</strong> MCP/RAG assistants &amp; observability, K8s dev envs, emergency SMS, post-quantum TLS 1.3.
                   </li>
                   <li>
-                    <strong className="text-white font-medium">Weekly to CTO</strong> — executive demos alongside 86.92 WAM, Dean&apos;s List 2026.
+                    <strong className="text-white font-medium">Weekly to CTO:</strong> executive demos alongside 86.92 WAM, Dean&apos;s List 2026.
                   </li>
                 </ul>
               </div>
@@ -169,7 +169,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 03 · 2026 — High-Res Australia Fire Map */}
+          {/* 03 · 2026: High-Res Australia Fire Map */}
           <div className="mx-auto max-w-[1280px] px-5 sm:px-8 py-16 sm:py-24 border-b border-white/10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-7 aspect-[16/10] bg-[#06050d] border border-white/10 overflow-hidden">
@@ -188,13 +188,13 @@ export default function HomePage() {
                 </p>
                 <ul className="space-y-2.5 text-[14.5px] text-[#c8c3d8] border-t border-white/10 pt-5">
                   <li>
-                    <strong className="text-white font-medium">69–72% captured</strong> — in top 10% of flagged cells (NSW/TAS/WA) vs 29–54% rule of thumb; <strong className="text-white font-medium">62%</strong> on 50,293 NA fires.
+                    <strong className="text-white font-medium">69–72% captured:</strong> in top 10% of flagged cells (NSW/TAS/WA) vs 29–54% rule of thumb; <strong className="text-white font-medium">62%</strong> on 50,293 NA fires.
                   </li>
                   <li>
-                    <strong className="text-white font-medium">~3.4 hrs earlier</strong> — Himawari-9 sightings ahead of NASA FIRMS.
+                    <strong className="text-white font-medium">~3.4 hrs earlier:</strong> Himawari-9 sightings ahead of NASA FIRMS.
                   </li>
                   <li>
-                    <strong className="text-white font-medium">Self-trained ML</strong> — 6,957 fires &amp; 16 yrs ECMWF, WWLLN and SILO data.
+                    <strong className="text-white font-medium">Self-trained ML:</strong> 6,957 fires &amp; 16 yrs ECMWF, WWLLN and SILO data.
                   </li>
                 </ul>
                 <div className="pt-2 flex flex-wrap items-center gap-5 text-[14px] font-medium">
@@ -216,7 +216,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 04 · 2026 — Rotating 3D Torus Tensor Core */}
+          {/* 04 · 2026: Rotating 3D Torus Tensor Core */}
           <div className="mx-auto max-w-[1280px] px-5 sm:px-8 py-16 sm:py-24 border-b border-white/10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-5 space-y-5 lg:order-1 order-2">
@@ -231,13 +231,13 @@ export default function HomePage() {
                 </p>
                 <ul className="space-y-2.5 text-[14.5px] text-[#c8c3d8] border-t border-white/10 pt-5">
                   <li>
-                    <strong className="text-white font-medium">24B on 10 GB VRAM</strong> — quantisation + CPU offload on RTX 3080, Proxmox, pfSense, Home Assistant &amp; Rekognition cameras.
+                    <strong className="text-white font-medium">24B on 10 GB VRAM:</strong> quantisation + CPU offload on RTX 3080, Proxmox, pfSense, Home Assistant &amp; Rekognition cameras.
                   </li>
                   <li>
-                    <strong className="text-white font-medium">Merged into AWS</strong> — TypeScript feature in <code className="font-mono text-[12.5px] text-white">awslabs/nx-plugin-for-aws</code> (Aug 2026).
+                    <strong className="text-white font-medium">Merged into AWS:</strong> TypeScript feature in <code className="font-mono text-[12.5px] text-white">awslabs/nx-plugin-for-aws</code> (Aug 2026).
                   </li>
                   <li>
-                    <strong className="text-white font-medium">Baaz Homes Australia</strong> — ops, trades &amp; financials across two residential builds.
+                    <strong className="text-white font-medium">Baaz Homes Australia:</strong> ops, trades &amp; financials across two residential builds.
                   </li>
                 </ul>
                 <div className="pt-2 flex flex-wrap items-center gap-5 text-[14px] font-medium">
@@ -264,7 +264,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 05 · Now -> 2027 — 3D Orbital Sensor Dome */}
+          {/* 05 · Now -> 2027: 3D Orbital Sensor Dome */}
           <div className="mx-auto max-w-[1280px] px-5 sm:px-8 py-16 sm:py-24">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-7 aspect-[16/10] bg-[#06050d] border border-white/10 overflow-hidden">
@@ -283,13 +283,13 @@ export default function HomePage() {
                 </p>
                 <ul className="space-y-2.5 text-[14.5px] text-[#c8c3d8] border-t border-white/10 pt-5">
                   <li>
-                    <strong className="text-white font-medium">Bower Labs</strong> — AI Engineering Intern (CSIRO Generation STEM); agentic &amp; VLM evals for research lab video.
+                    <strong className="text-white font-medium">Bower Labs:</strong> AI Engineering Intern (CSIRO Generation STEM); agentic &amp; VLM evals for research lab video.
                   </li>
                   <li>
-                    <strong className="text-white font-medium">Abeyance &amp; Cue</strong> — Slack/MCP agent approval proxy + iMessage group-chat AI.
+                    <strong className="text-white font-medium">Abeyance &amp; Cue:</strong> Slack/MCP agent approval proxy + iMessage group-chat AI.
                   </li>
                   <li>
-                    <strong className="text-white font-medium">Drone-detector evals</strong> — N×N cross-dataset matrix optimizing recall at fixed FPR over mAP.
+                    <strong className="text-white font-medium">Drone-detector evals:</strong> N×N cross-dataset matrix optimizing recall at fixed FPR over mAP.
                   </li>
                 </ul>
                 <div className="pt-2 flex flex-wrap items-center gap-5 text-[14px] font-medium">
@@ -323,9 +323,9 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* LIGHT EDITORIAL INDEX — Experience, Work, Stack, Writing */}
+        {/* LIGHT EDITORIAL INDEX: Experience, Work, Stack, Writing */}
         <div data-theme="light" className="bg-bg text-ink">
-          {/* Work Experience — Crystal-clear, scannable roles */}
+          {/* Work Experience: Crystal-clear, scannable roles */}
           <section
             id="experience"
             className="mx-auto max-w-[1280px] px-5 sm:px-8 pt-20 pb-16 border-b border-line scroll-mt-20"
@@ -361,7 +361,7 @@ export default function HomePage() {
                 <div className="lg:col-span-8 space-y-4">
                   <ul className="space-y-2 text-[14.5px] leading-[1.58] text-ink-2">
                     <li>
-                      <strong className="text-ink font-medium">Internal AI coding platform:</strong> sole backend designer, end to end — now rolling out to <strong className="text-ink font-medium">120+ staff</strong> with CI/CD security, cyber review, and federal AI governance approval.
+                      <strong className="text-ink font-medium">Internal AI coding platform:</strong> sole backend designer, end to end, now rolling out to <strong className="text-ink font-medium">120+ staff</strong> with CI/CD security, cyber review, and federal AI governance approval.
                     </li>
                     <li>
                       <strong className="text-ink font-medium">AI assistants &amp; observability:</strong> internal MCP/RAG assistants and an observability dashboard aggregating metrics, logs, and alerts.
@@ -450,7 +450,7 @@ export default function HomePage() {
                 <div className="lg:col-span-8 space-y-4">
                   <ul className="space-y-2 text-[14.5px] leading-[1.58] text-ink-2">
                     <li>
-                      <strong className="text-ink font-medium">Firebreak console:</strong> live since Oct 2026 — delivers a ranked 9:30 am list of overnight lightning ignitions for fire agencies, forestry, power networks, and insurers.
+                      <strong className="text-ink font-medium">Firebreak console:</strong> live since Oct 2026, delivering a ranked 9:30 am list of overnight lightning ignitions for fire agencies, forestry, power networks, and insurers.
                     </li>
                     <li>
                       <strong className="text-ink font-medium">End-to-end ML:</strong> trained every model myself on 6,957 fires and 16 years of ECMWF, WWLLN, and SILO data (<strong className="text-ink font-medium">69–72%</strong> top-10% capture; ~3.4 hrs ahead of NASA FIRMS).
@@ -489,7 +489,7 @@ export default function HomePage() {
                 </div>
                 <div className="lg:col-span-8">
                   <p className="text-[14.5px] leading-[1.6] text-ink-2">
-                    Family construction and property business — running day-to-day operations across <strong className="text-ink font-medium">two concurrent residential builds</strong>, handling trade scheduling, supplier procurement, and project financials.
+                    Family construction and property business, running day-to-day operations across <strong className="text-ink font-medium">two concurrent residential builds</strong>, handling trade scheduling, supplier procurement, and project financials.
                   </p>
                 </div>
               </article>

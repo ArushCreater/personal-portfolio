@@ -48,7 +48,7 @@ export const PROFILE = {
   headline:
     "I build production AI, cloud and machine learning systems, and I like the problems where the hard part is working out the right question.",
   shortIntro:
-    "Since March 2025 I’ve been an IT Cadet at ASIC, where I build AI and cloud systems that people across the organisation use, and report on them to the CTO and senior executives every week. I’m also a part-time AI Engineering Intern at Bower Labs, a Computing Science student at UTS majoring in AI and Data Analytics, and in my own time I built AfterStrike — a product that forecasts where lightning is likely to have started fires.",
+    "Since March 2025 I’ve been an IT Cadet at ASIC, where I build AI and cloud systems that people across the organisation use, and report on them to the CTO and senior executives every week. I’m also a part-time AI Engineering Intern at Bower Labs, a Computing Science student at UTS majoring in AI and Data Analytics, and in my own time I built AfterStrike, a product that forecasts where lightning is likely to have started fires.",
   longerAbout: [
     "I read The Hitchhiker’s Guide to the Galaxy as a kid, and the idea that stuck with me was that the answer is useless if you don’t understand the question. That’s still how I work. Before building anything, I try to pin down what the people using it actually need, then build the simplest thing that does that well and test it properly.",
     "Most of my work sits where AI meets real systems: an AI coding platform rolling out to 120+ staff at a federal regulator, AI tools that answer from internal data, evaluation for an AI system that turns lab video into research records, and ML models trained on 16 years of lightning and weather data. I care about the parts that make AI usable in serious places, like security reviews, governance approval, evaluation and clear documentation.",
@@ -270,10 +270,10 @@ export const PROJECTS: ProjectItem[] = [
     description:
       "After a storm, fire agencies and network operators need to know which of thousands of overnight lightning strikes are most likely to have started a fire. Back-tested on unseen storms: 69–72% of lightning fires in NSW, Tasmania and WA fell in the top tenth of flagged cells (vs 29–54% standard rule of thumb), and 62% across 50,293 North American fires.",
     bullets: [
-      "Firebreak — the console delivering a ranked 9:30 am watch list since October 2026",
-      "Thunderhead — forecasts lightning up to four days ahead",
-      "Ignition — ranks every cell struck overnight by ignition probability",
-      "Sightings — watches flagged cells in Himawari-9 imagery (~3.4 hrs before NASA FIRMS)",
+      "Firebreak: the console delivering a ranked 9:30 am watch list since October 2026",
+      "Thunderhead: forecasts lightning up to four days ahead",
+      "Ignition: ranks every cell struck overnight by ignition probability",
+      "Sightings: watches flagged cells in Himawari-9 imagery (~3.4 hrs before NASA FIRMS)",
     ],
     tech: ["Python", "ML", "ECMWF", "WWLLN", "SILO", "Himawari-9"],
     links: [

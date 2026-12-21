@@ -7,7 +7,7 @@ import BlogExplorer from "@/components/BlogExplorer";
 import { getAllPosts, getAllTags } from "@/lib/posts";
 
 export const metadata: Metadata = {
-  title: "Blog — Writing & Notes",
+  title: "Blog | Writing & Notes",
   description:
     "Notes by Arushdeep Singh on production AI, ML evaluation, home-lab hardware, and building AfterStrike.",
 };

@@ -25,7 +25,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://arushdeep.dev"),
   title: {
-    default: "Arushdeep Singh — AI Engineer",
+    default: "Arushdeep Singh | AI Engineer",
     template: "%s · Arushdeep Singh",
   },
   description:
@@ -33,9 +33,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_AU",
-    title: "Arushdeep Singh — AI Engineer",
+    title: "Arushdeep Singh | AI Engineer",
     description:
-      "Production AI, cloud and machine learning systems — and the problems where the hard part is working out the right question.",
+      "Production AI, cloud and machine learning systems, and the problems where the hard part is working out the right question.",
   },
   alternates: {
     types: {

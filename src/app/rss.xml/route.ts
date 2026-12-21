@@ -30,7 +30,7 @@ export async function GET() {
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeXml(PROFILE.name)} — Field Notes</title>
+    <title>${escapeXml(PROFILE.name)} | Field Notes</title>
     <link>${SITE_URL}/blog</link>
     <description>Notes on production AI, ML evaluation, cloud infrastructure, and building AfterStrike.</description>
     <language>en-AU</language>

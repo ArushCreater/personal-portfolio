@@ -1,7 +1,7 @@
 ---
 title: "Evaluating AI systems where false alarms actually hurt"
 date: "2026-11-18"
-summary: "Why choosing the right evaluation metric and adding human-in-the-loop checkpoints matter more than chasing leaderboard scores — from drone-detection research to Abeyance."
+summary: "Why choosing the right evaluation metric and adding human-in-the-loop checkpoints matter more than chasing leaderboard scores, from drone-detection research to Abeyance."
 tags: ["Evaluation", "AI Agents", "Safety"]
 eyebrow: "ENGINEERING NOTE"
 featured: false
@@ -17,7 +17,7 @@ In computer vision, the default is `mAP`. In agent demos, it is whether a cherry
 While designing a cross-dataset evaluation for drone detection (still in progress, with experiments up next), two structural flaws stood out in typical benchmarks:
 
 1. **Same-dataset splits flatter memorisation.** Testing a detector on held-out frames from the exact same camera setup and sky background tells you very little about whether it survives new footage.
-2. **Global mAP hides the operating point.** If a detector fires dozens of false positives an hour, operators turn it off — no matter how impressive the area under the curve looks in a paper.
+2. **Global mAP hides the operating point.** If a detector fires dozens of false positives an hour, operators turn it off, no matter how impressive the area under the curve looks in a paper.
 
 The benchmark design fixes both upfront:
 
@@ -43,7 +43,7 @@ def recall_at_fixed_fpr(y_true, y_scores, max_fpr=0.02):
 
 ## Pairing evals with runtime governance
 
-Good offline evals lower the error rate. They never drive it to zero — which is why agents that call real tools also need runtime checkpoints.
+Good offline evals lower the error rate. They never drive it to zero, which is why agents that call real tools also need runtime checkpoints.
 
 That was the motivation behind [Abeyance](https://abeyance-iota.vercel.app). Every tool call an AI agent tries to make passes through written rules first:
 

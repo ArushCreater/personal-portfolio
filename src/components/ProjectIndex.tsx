@@ -53,7 +53,7 @@ export default function ProjectIndex() {
         </span>
       </div>
 
-      {/* Compact 2-column hairline card grid — zero bloat */}
+      {/* Compact 2-column hairline card grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-px border border-line bg-line">
         {filtered.map((project) => (
           <article

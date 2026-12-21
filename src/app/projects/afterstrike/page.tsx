@@ -7,7 +7,7 @@ import PixelVisual from "@/components/PixelVisual";
 import { AFTERSTRIKE_CASE_STUDY, PROFILE } from "@/data/portfolio";
 
 export const metadata: Metadata = {
-  title: "AfterStrike & Firebreak — Case Study",
+  title: "AfterStrike & Firebreak | Case Study",
   description:
     "Forecasting where lightning has started fires, before anyone sees smoke. 6,957 lightning-caused fires and 16 years of weather, lightning and dryness data.",
 };
