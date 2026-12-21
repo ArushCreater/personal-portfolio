@@ -177,9 +177,14 @@ export default function PixelVisual({
     let rafId = 0;
     let visible = true;
 
+    let lastWidth = 0;
+    let isMobile = false;
+
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const maxW = scene === "hero-viam" ? 1200 : 960;
+      lastWidth = rect.width;
+      isMobile = rect.width < 640;
+      const maxW = isMobile ? 480 : scene === "hero-viam" ? 1200 : 960;
       const targetW = Math.min(maxW, Math.max(240, Math.round(rect.width)));
       const aspect = rect.width > 0 ? rect.height / rect.width : 0.6;
       const targetH = Math.max(150, Math.round(targetW * aspect));
@@ -852,15 +857,19 @@ export default function PixelVisual({
     io.observe(canvas);
 
     const onResize = () => {
+      const rect = canvas.getBoundingClientRect();
+      // Ignore mobile browser URL-bar height-only changes so scrolling never stutters
+      if (Math.abs(rect.width - lastWidth) <= 2) return;
       resize();
       draw(0);
     };
-    window.addEventListener("resize", onResize);
+    window.addEventListener("resize", onResize, { passive: true });
 
     if (!prefersReduced) {
       let last = 0;
       const tick = (now: number) => {
-        if (visible && now - last > 40) {
+        const frameGap = isMobile ? 55 : 40;
+        if (visible && now - last > frameGap) {
           last = now;
           draw(now * 0.001);
         }
@@ -877,6 +886,7 @@ export default function PixelVisual({
   }, [scene]);
 
   const handlePointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType !== "mouse") return;
     const rect = e.currentTarget.getBoundingClientRect();
     pointerRef.current.tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     pointerRef.current.ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
@@ -893,7 +903,7 @@ export default function PixelVisual({
       onPointerMove={handlePointer}
       onPointerLeave={handleLeave}
       aria-label={label || `${scene} halftone visualization`}
-      className={`pixel-canvas block w-full h-full ${className}`}
+      className={`pixel-canvas block w-full h-full touch-pan-y ${className}`}
     />
   );
 }

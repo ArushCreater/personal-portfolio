@@ -39,6 +39,8 @@
 html {
   scroll-behavior: smooth;
   background-color: #06050d;
+  overflow-x: clip;
+  overscroll-behavior-y: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -294,6 +296,23 @@ body {
   background: linear-gradient(105deg, rgba(255, 255, 255, 0.12), transparent 26% 74%, rgba(217, 87, 46, 0.08));
 }
 
+.island-nav-scrolled::before {
+  box-shadow:
+    inset 0 0 0 1px rgba(20, 21, 26, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 22px 48px -20px rgba(20, 21, 26, 0.34),
+    0 4px 12px -4px rgba(20, 21, 26, 0.08);
+}
+
+.island-nav-dark.island-nav-scrolled::before {
+  background-color: rgba(12, 10, 22, 0.78);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 24px 52px -18px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(165, 146, 255, 0.12);
+}
+
 .island-cta {
   display: inline-flex;
   align-items: center;
@@ -311,9 +330,47 @@ body {
   transform: translateY(-1px);
 }
 
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-enter-1 {
+  animation: heroEnter 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+}
+
+.hero-enter-2 {
+  animation: heroEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+}
+
+.hero-enter-3 {
+  animation: heroEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+
+.hero-enter-4 {
+  animation: heroEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 230ms both;
+}
+
+.hero-enter-5 {
+  animation: heroEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 310ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .hero-enter-1,
+  .hero-enter-2,
+  .hero-enter-3,
+  .hero-enter-4,
+  .hero-enter-5 {
+    animation: none;
   }
 }
 

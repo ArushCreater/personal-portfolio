@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import PixelVisual from "./PixelVisual";
+import Reveal from "./Reveal";
 import { PROFILE } from "@/data/portfolio";
 
 export default function Footer() {
   return (
-    <div id="contact" className="relative overflow-hidden">
+    <div id="contact" className="relative overflow-x-clip">
       {/* Light pre-footer callout that dissolves seamlessly into the dark footer */}
       <section
         data-theme="light"
         className="bg-bg text-ink pt-16 sm:pt-24 pb-4 sm:pb-6 px-5 sm:px-8 text-center"
       >
-        <div className="mx-auto max-w-[680px]">
+        <Reveal className="mx-auto max-w-[680px]">
           <p className="label text-ink-3 mb-4">
             Sydney, NSW · Always down to chat
           </p>
@@ -25,10 +26,10 @@ export default function Footer() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-6">
             <a
               href={`mailto:${PROFILE.contact.email}`}
-              className="btn-dark"
+              className="btn-dark group"
             >
               <span>{PROFILE.contact.email}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
             </a>
             <Link
               href="/blog"
@@ -37,7 +38,7 @@ export default function Footer() {
               Read the blog
             </Link>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* Seamless animated halftone aurora wave: #f8f7f3 -> #06050d */}
