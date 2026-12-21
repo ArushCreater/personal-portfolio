@@ -1,0 +1,48 @@
+---
+title: "Running a 24B language model on a 10 GB RTX 3080"
+date: "2026-09-14"
+summary: "Notes from my home lab: fitting larger open-weight models into tight VRAM with quantisation and CPU offload, plus Proxmox, pfSense and AWS camera pipelines."
+tags: ["Infrastructure", "Open Weights", "Home Lab"]
+eyebrow: "HOME LAB LOG"
+featured: false
+draft: false
+---
+
+You don't need an H100 rack to understand how open-weight inference behaves under memory pressure. A 10 GB RTX 3080 forces every constraint right into the open: parameter count, KV-cache growth, quantisation loss, and PCIe bandwidth.
+
+Running a 24B-parameter language model locally on that card is a great exercise in knowing where every gigabyte goes.
+
+## Quantisation plus partial CPU offload
+
+At 16-bit precision, a 24B model needs roughly 48 GB just for weights — nearly five times the VRAM budget of a 3080. Aggressive 4-bit quantisation cuts weight memory down to ~13–15 GB, which is close enough that splitting layers between GPU VRAM and system RAM becomes practical.
+
+The trade-off is straightforward:
+
+- **Keep as many transformer layers on the GPU as VRAM allows**, leaving headroom for the context window's KV cache.
+- **Offload the remaining layers to CPU**, accepting lower tokens-per-second in exchange for running a noticeably stronger model class than a smaller model that fits entirely in VRAM.
+- **Watch context length closely**, because KV cache grows linearly with tokens and quietly pushes you into thrashing.
+
+```bash
+# Example llama.cpp server launch tuned for tight 10 GB VRAM
+./llama-server \
+  -m ./models/model-24b-Q4_K_M.gguf \
+  -ngl 28 \
+  -c 4096 \
+  --flash-attn \
+  --port 8080
+```
+
+In practice, tuning `-ngl` (GPU layers) against actual peak VRAM under your target context length beats guessing. One extra offloaded layer drops throughput slightly; one layer too many triggers an out-of-memory crash halfway through a long prompt.
+
+## The rest of the home stack
+
+The GPU box sits alongside infrastructure I run to learn systems hands-on without touching production environments:
+
+- **Proxmox** as the hypervisor managing isolated workloads and snapshots.
+- **pfSense** handling home network routing, segmentation and firewall rules.
+- **Home Assistant** tying together local smart-home automation cleanly without relying solely on vendor clouds.
+- **Camera monitoring** wired into **AWS Kinesis Video Streams** and **Amazon Rekognition** to bridge local hardware with managed cloud vision pipelines.
+
+## Why home labs still pay off
+
+Managed APIs make it easy to treat compute, networking and inference latency as infinite. Self-hosting on modest hardware cures that habit fast. When you feel the difference between 10 GB and 16 GB of VRAM — or debug a firewall rule you wrote yourself — you make far sharper decisions when you're designing cloud systems at work.

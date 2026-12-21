@@ -1,0 +1,58 @@
+---
+title: "Evaluating AI systems where false alarms actually hurt"
+date: "2026-11-18"
+summary: "Why choosing the right evaluation metric and adding human-in-the-loop checkpoints matter more than chasing leaderboard scores — from drone-detection research to Abeyance."
+tags: ["Evaluation", "AI Agents", "Safety"]
+eyebrow: "ENGINEERING NOTE"
+featured: false
+draft: false
+---
+
+Most AI evaluations fail before a single model runs because they measure whatever is easiest to compute instead of what makes the system usable.
+
+In computer vision, the default is `mAP`. In agent demos, it is whether a cherry-picked trace finishes cleanly once. Neither tells you the thing an operator cares about on day two: **when the system raises its hand, can I trust it without drowning in false alarms?**
+
+## Lessons from designing a drone-detector benchmark
+
+While designing a cross-dataset evaluation for drone detection (still in progress, with experiments up next), two structural flaws stood out in typical benchmarks:
+
+1. **Same-dataset splits flatter memorisation.** Testing a detector on held-out frames from the exact same camera setup and sky background tells you very little about whether it survives new footage.
+2. **Global mAP hides the operating point.** If a detector fires dozens of false positives an hour, operators turn it off — no matter how impressive the area under the curve looks in a paper.
+
+The benchmark design fixes both upfront:
+
+- Build an **N×N cross-dataset matrix** that trains on every dataset and tests on every other.
+- Harmonise the label schema across sources so failures reflect generalisation, not naming mismatches.
+- Compare several model architecture families side by side.
+- Use **recall at a fixed false-positive rate** as the primary metric.
+
+```python
+def recall_at_fixed_fpr(y_true, y_scores, max_fpr=0.02):
+    """Find the highest recall achievable while keeping FPR <= max_fpr."""
+    neg_scores = sorted(
+        (s for s, y in zip(y_scores, y_true) if y == 0),
+        reverse=True,
+    )
+    allowed_fp = int(len(neg_scores) * max_fpr)
+    threshold = neg_scores[allowed_fp] if allowed_fp < len(neg_scores) else 0.0
+
+    tp = sum(1 for s, y in zip(y_scores, y_true) if y == 1 and s >= threshold)
+    positives = sum(y_true)
+    return (tp / positives if positives else 0.0), threshold
+```
+
+## Pairing evals with runtime governance
+
+Good offline evals lower the error rate. They never drive it to zero — which is why agents that call real tools also need runtime checkpoints.
+
+That was the motivation behind [Abeyance](https://abeyance-iota.vercel.app). Every tool call an AI agent tries to make passes through written rules first:
+
+- **Allow** low-risk, well-scoped calls immediately.
+- **Hold** sensitive actions for human approval in Slack before execution.
+- **Block** calls that violate policy outright.
+
+Every decision is written into a tamper-evident audit log, and agents connect via TypeScript SDK, Python SDK, or an MCP proxy. That separation matters: the model proposes an action, policy evaluates it deterministically, and a human stays in the loop when the blast radius justifies it.
+
+## Start with the operational question
+
+I still come back to the lesson from *The Hitchhiker's Guide to the Galaxy*: an answer is useless if you haven't worked out the question. Whether it's a lab-video evaluation harness, a cross-dataset vision matrix, or a tool-call gatekeeper, writing down the failure mode that actually hurts users is almost always the highest-leverage step in the build.

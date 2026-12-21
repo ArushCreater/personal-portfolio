@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="68%" r="52%">
+      <stop offset="0%" stop-color="#ff6b35" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#8b45c7" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#06050d" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="accentBar" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d93e8c" />
+      <stop offset="48%" stop-color="#ff6b35" />
+      <stop offset="100%" stop-color="#ffd894" />
+    </linearGradient>
+    <linearGradient id="stemLight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e3deee" />
+    </linearGradient>
+  </defs>
+
+  <!-- Dark obsidian squircle badge -->
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="#06050d" />
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#aura)" />
+  <rect x="1" y="1" width="62" height="62" rx="14" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.25" />
+
+  <!-- Subtle sculptural high-contrast 'A' monogram -->
+  <!-- Left slender ascending stem with flared serif foot -->
+  <path
+    d="M14.5 48.5 H22.5 V46.6 L19.6 46.0 L30.7 16.5 L28.9 13.0 L15.9 46.0 L14.5 46.6 Z"
+    fill="url(#stemLight)"
+  />
+  <!-- Right bold architectural stem with sharp apex & flared serif foot -->
+  <path
+    d="M28.9 13.0 H34.8 L48.2 46.0 L49.6 46.6 V48.5 H37.8 V46.6 L40.5 46.0 L30.9 21.0 Z"
+    fill="url(#stemLight)"
+  />
+  <!-- Luminous angled ember-gold crossbar cutting across the counter -->
+  <path
+    d="M22.2 38.6 L40.8 33.4 L42.0 36.7 L21.0 42.1 Z"
+    fill="url(#accentBar)"
+  />
+  <!-- Tiny apex spark dot -->
+  <circle cx="31.9" cy="10.2" r="2.0" fill="#ffd894" />
+</svg>

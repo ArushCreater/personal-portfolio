@@ -1,0 +1,62 @@
+---
+title: "Forecasting lightning ignitions before anyone sees smoke"
+date: "2026-10-28"
+summary: "How AfterStrike & Firebreak rank overnight lightning strikes across Australia, why the morning watch list is the right problem to solve, and what held up in unseen-storm back-testing."
+tags: ["AfterStrike", "Machine Learning", "Climate Tech"]
+eyebrow: "CASE STUDY NOTE"
+featured: true
+draft: false
+---
+
+After a dry storm crosses south-eastern Australia overnight, fire agencies, forestry crews, power networks and insurers wake up to the same problem: thousands of lightning strikes on the map, and limited daylight, aircraft and ground capacity to check them.
+
+The question that actually matters at 9:30 am isn't *"where did lightning hit?"* — we already have lightning networks for that. The question is **"which tenth of those struck cells should we look at first?"**
+
+That framing shaped every piece of AfterStrike and [Firebreak](https://afterstrike.com.au/firebreak), which has been live since October 2026.
+
+## Splitting the pipeline into four jobs
+
+Rather than asking a single opaque model to do everything from weather forecasting to active-fire alerting, AfterStrike breaks the morning watch into four focused components:
+
+- **Firebreak** — the console. Each morning by 9:30 am it delivers a ranked list of where overnight lightning likely started fires.
+- **Thunderhead** — forecasts lightning activity up to four days ahead so crews can posture before a storm arrives.
+- **Ignition** — scores and ranks every cell struck overnight by how likely it is to have ignited a fire.
+- **Sightings** — keeps watch over flagged cells in Himawari-9 geostationary satellite imagery, typically spotting new fires about **3.4 hours before NASA's FIRMS satellite detections**.
+
+Separating ranking from detection makes every failure mode easier to inspect. If a forecast misses, you can tell immediately whether the issue was fuel dryness, ignition ranking, or cloud cover obscuring thermal imagery.
+
+## The data behind the models
+
+The Australian models were trained on **6,957 lightning-caused fires** paired with **16 years of ECMWF weather, WWLLN lightning, and SILO dryness data**. Every model was trained directly from scratch on historical storm records, with validation strictly held out on storms the models had never seen.
+
+> In operational forecasting, a ranking you can act on at 9:30 am beats a slightly prettier score computed after the smoke is already visible.
+
+When evaluating top-decile capture — the share of actual lightning fires that land inside the highest-ranked 10% of flagged cells — the operational rule of thumb behaves very differently from a learned model:
+
+| Region / Test | Top-10% Capture | Notes |
+| --- | --- | --- |
+| AfterStrike (NSW, TAS, WA) | **69–72%** | Unseen storms held out during back-testing |
+| Standard rule of thumb | 29–54% | Baseline on the same storm set |
+| North America validation | **62%** | Tested across 50,293 lightning fires |
+
+Here is the core shape of a top-decile capture check when evaluating a ranked watch list:
+
+```python
+def top_decile_capture(scores, labels):
+    """Fraction of true ignitions found in the top 10% of flagged cells."""
+    paired = sorted(zip(scores, labels), key=lambda row: row[0], reverse=True)
+    cutoff = max(1, len(paired) // 10)
+    caught = sum(label for _, label in paired[:cutoff])
+    total = sum(labels)
+    return caught / total if total else 0.0
+```
+
+## Why top-decile capture beats vanity metrics
+
+Standard classification metrics treat every false alarm and every missed fire in isolation. On an operational watch list, the constraint is fixed search budget: crews can only patrol so many cells in a morning window.
+
+Measuring what lands in the top tenth aligns the metric directly with how the product is used. It also forces honesty when comparing geographies — testing the approach against 50,293 North American fires showed the underlying physics transfer cleanly, while highlighting where regional calibration still earns its keep.
+
+## What comes next
+
+Firebreak is live today for Australia. The ongoing work is tightening the feedback loop between flagged morning cells, geostationary confirmation in Sightings, and honest reporting of where the models still struggle.
