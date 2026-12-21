@@ -58,38 +58,35 @@ export default function Navbar() {
           className="inline-flex items-center gap-2.5 shrink-0 group"
           onClick={() => setMobileOpen(false)}
         >
-          {/* Custom sculptural 'A' monogram mark matching site favicon */}
+          {/* Transparent custom sculptural 'A' monogram mark */}
           <svg
-            width="26"
-            height="26"
+            width="24"
+            height="24"
             viewBox="0 0 64 64"
             fill="none"
             aria-hidden="true"
             className="shrink-0 transition-transform duration-200 group-hover:scale-105"
           >
-            <rect
-              x="1.5"
-              y="1.5"
-              width="61"
-              height="61"
-              rx="14"
-              fill={dark ? "#06050d" : "#14151a"}
-              stroke={dark ? "rgba(255,255,255,0.22)" : "rgba(20,21,26,0.18)"}
-              strokeWidth="2"
-            />
-            <path
-              d="M14.5 48.5 H22.5 V46.6 L19.6 46.0 L30.7 16.5 L28.9 13.0 L15.9 46.0 L14.5 46.6 Z"
-              fill="#f8f7f3"
-            />
-            <path
-              d="M28.9 13.0 H34.8 L48.2 46.0 L49.6 46.6 V48.5 H37.8 V46.6 L40.5 46.0 L30.9 21.0 Z"
-              fill="#f8f7f3"
-            />
-            <path
-              d="M22.2 38.6 L40.8 33.4 L42.0 36.7 L21.0 42.1 Z"
-              fill="#ff6b35"
-            />
-            <circle cx="31.9" cy="10.2" r="2.2" fill="#ffd894" />
+            <g transform="translate(32 32) scale(1.22) translate(-32 -30)">
+              <path
+                d="M14.5 48.5 H22.5 V46.6 L19.6 46.0 L30.7 16.5 L28.9 13.0 L15.9 46.0 L14.5 46.6 Z"
+                fill={dark ? "#f8f7f3" : "#14151a"}
+              />
+              <path
+                d="M28.9 13.0 H34.8 L48.2 46.0 L49.6 46.6 V48.5 H37.8 V46.6 L40.5 46.0 L30.9 21.0 Z"
+                fill={dark ? "#f8f7f3" : "#14151a"}
+              />
+              <path
+                d="M22.2 38.6 L40.8 33.4 L42.0 36.7 L21.0 42.1 Z"
+                fill="#ff6b35"
+              />
+              <circle
+                cx="31.9"
+                cy="10.2"
+                r="2.1"
+                fill={dark ? "#ffd894" : "#d9572e"}
+              />
+            </g>
           </svg>
           <span className="font-voice text-[18px] font-medium tracking-[-0.02em]">
             {PROFILE.name}
