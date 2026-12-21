@@ -246,17 +246,22 @@ export default function PixelVisual({
       if (scene === "hero-viam") {
         // Serene, iconic 4-layer backlit halftone mountain landscape + calm rising sun
         const aspect = cols / rows;
-        const sunX = 0.57 + ptr.x * 0.025;
-        const sunY = 0.61 + ptr.y * 0.012;
-        const sunR = 0.088;
+        const isPortrait = aspect < 0.95;
+        const freqScale = isPortrait ? 0.52 : 1.0;
+        const sunAnchorX = isPortrait ? 0.5 : 0.57;
+        const sunX = sunAnchorX + ptr.x * (isPortrait ? 0.015 : 0.025);
+        const sunY = (isPortrait ? 0.70 : 0.61) + ptr.y * 0.012;
+        const sunR = isPortrait ? 0.068 : 0.088;
         const shimmer = Math.sin(t * 0.18) * 0.012;
 
         // Layer 0 (furthest) -> Layer 3 (nearest foreground)
+        const baseShift = isPortrait ? 0.08 : 0;
+        const ampScale = isPortrait ? 0.72 : 1.0;
         const layers = [
-          { baseY: 0.62, amp: 0.085, freq: 1.0, phase: 0.6, para: 0.015, valley: 0.085 },
-          { baseY: 0.69, amp: 0.095, freq: 1.35, phase: 2.1, para: 0.03, valley: 0.105 },
-          { baseY: 0.76, amp: 0.09, freq: 1.75, phase: 4.0, para: 0.05, valley: 0.11 },
-          { baseY: 0.84, amp: 0.075, freq: 2.1, phase: 1.3, para: 0.075, valley: 0.085 },
+          { baseY: 0.62 + baseShift, amp: 0.085 * ampScale, freq: 1.0 * freqScale, phase: 0.6, para: 0.015, valley: 0.085 * ampScale },
+          { baseY: 0.69 + baseShift, amp: 0.095 * ampScale, freq: 1.35 * freqScale, phase: 2.1, para: 0.03, valley: 0.105 * ampScale },
+          { baseY: 0.76 + baseShift, amp: 0.09 * ampScale, freq: 1.75 * freqScale, phase: 4.0, para: 0.05, valley: 0.11 * ampScale },
+          { baseY: 0.84 + baseShift * 0.75, amp: 0.075 * ampScale, freq: 2.1 * freqScale, phase: 1.3, para: 0.075, valley: 0.085 * ampScale },
         ];
 
         const ridgeY = (layerIdx: number, nx: number): number => {
@@ -267,8 +272,8 @@ export default function PixelVisual({
           const r2 = 1 - Math.abs(Math.sin(x * Math.PI * (4.7 * l.freq) + l.phase * 1.9));
           const r3 = Math.sin(x * Math.PI * (9.2 * l.freq) + l.phase * 0.7) * 0.5 + 0.5;
           const peaks = (r1 * 0.58 + r2 * 0.28 + r3 * 0.14) * l.amp;
-          // Natural valley saddle around sunX so the sun peeks cleanly between mountains
-          const saddle = Math.exp(-Math.pow((nx - 0.57) / 0.16, 2)) * l.valley;
+          // Natural valley saddle around sunAnchorX so the sun peeks cleanly between mountains
+          const saddle = Math.exp(-Math.pow((nx - sunAnchorX) / (isPortrait ? 0.26 : 0.16), 2)) * l.valley;
           return l.baseY - peaks + saddle;
         };
 
@@ -301,10 +306,11 @@ export default function PixelVisual({
               setDot(data, cx, cy, sr, sg, sb);
             } else {
               // Smooth Bayer-dithered sunrise halo + subtle horizon blush
-              const halo = Math.exp(-(dist - sunR) / 0.19) * 0.88;
+              const haloSpread = isPortrait ? 0.14 : 0.19;
+              const halo = Math.exp(-(dist - sunR) / haloSpread) * 0.88;
               const blush =
-                Math.exp(-Math.pow((ny - 0.64) / 0.095, 2)) *
-                Math.exp(-Math.pow((nx - sunX) / 0.52, 2)) *
+                Math.exp(-Math.pow((ny - (sunY + 0.03)) / (isPortrait ? 0.07 : 0.095), 2)) *
+                Math.exp(-Math.pow((nx - sunX) / (isPortrait ? 0.65 : 0.52), 2)) *
                 (0.32 + shimmer);
               const energy = halo + blush;
               if (energy > thr * 0.96 + 0.08) {
@@ -388,7 +394,7 @@ export default function PixelVisual({
       } else if (scene === "globe-currents") {
         // Real-time rotating 3D Earth sphere with continents, Fresnel rim glow, ocean current arcs & tilted orbital ring
         const aspect = cols / rows;
-        const radius = 0.72;
+        const radius = aspect < 1 ? 0.68 * aspect : 0.72;
         const spin = t * 0.28 + ptr.x * 1.2;
         const tilt = 0.32 + ptr.y * 0.25;
         const cosT = Math.cos(tilt);
@@ -664,7 +670,7 @@ export default function PixelVisual({
         const cosT = Math.cos(tilt);
         const sinT = Math.sin(tilt);
         const beam = (t * 0.85) % (Math.PI * 2);
-        const scale = Math.min(cols * 0.39, rows * 0.72);
+        const scale = Math.min(cols * 0.42, rows * 0.68);
 
         const project = (x: number, y: number, z: number): [number, number] => {
           const ry = y * cosT - z * sinT;
@@ -772,9 +778,10 @@ export default function PixelVisual({
             const thr = (BAYER_4X4[cy & 3][cx & 3] + 0.5) / 16;
 
             // Layered organic horizon wave + subtle pointer swell
-            const arch = Math.pow((nx - 0.5) * 1.48, 2) * 0.14;
-            const sway1 = Math.sin(nx * 5.2 + t * 0.72) * 0.032;
-            const sway2 = Math.cos(nx * 10.4 - t * 0.58) * 0.016;
+            const wFreq = cols < 180 ? 0.65 : 1.0;
+            const arch = Math.pow((nx - 0.5) * 1.48, 2) * (cols < 180 ? 0.11 : 0.14);
+            const sway1 = Math.sin(nx * 5.2 * wFreq + t * 0.72) * 0.032;
+            const sway2 = Math.cos(nx * 10.4 * wFreq - t * 0.58) * 0.016;
             const ptrSwell = Math.exp(-Math.pow((nx - ptrX) / 0.16, 2)) * 0.035;
             const crestY = 0.44 + arch + sway1 + sway2 - ptrSwell;
 

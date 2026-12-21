@@ -36,19 +36,21 @@ export default function ProjectIndex() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2 mb-7">
-        {CATEGORIES.map((category) => (
-          <button
-            key={category}
-            type="button"
-            className="ff-chip"
-            data-active={selected === category}
-            onClick={() => setSelected(category)}
-          >
-            {category}
-          </button>
-        ))}
-        <span className="ml-auto font-mono text-[11.5px] text-ink-3">
+      <div className="flex items-center gap-2 mb-6">
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+          {CATEGORIES.map((category) => (
+            <button
+              key={category}
+              type="button"
+              className="ff-chip shrink-0"
+              data-active={selected === category}
+              onClick={() => setSelected(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+        <span className="ml-auto hidden sm:inline font-mono text-[11.5px] text-ink-3 shrink-0">
           {filtered.length} {filtered.length === 1 ? "project" : "projects"}
         </span>
       </div>
@@ -58,7 +60,7 @@ export default function ProjectIndex() {
         {filtered.map((project) => (
           <article
             key={project.slug}
-            className="bg-bg p-6 flex flex-col justify-between gap-5 transition-colors hover:bg-raised"
+            className="bg-bg p-5 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 transition-colors hover:bg-raised"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3">
@@ -87,10 +89,12 @@ export default function ProjectIndex() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div className="flex flex-wrap gap-1.5">
-                {project.tech.slice(0, 4).map((item) => (
+                {project.tech.slice(0, 4).map((item, idx) => (
                   <span
                     key={item}
-                    className="font-mono text-[10.5px] px-1.5 py-0.5 border border-line bg-raised text-ink-3 rounded-[2px]"
+                    className={`font-mono text-[10.5px] px-1.5 py-0.5 border border-line bg-raised text-ink-3 rounded-[2px] ${
+                      idx === 3 ? "hidden sm:inline-block" : ""
+                    }`}
                   >
                     {item}
                   </span>

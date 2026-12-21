@@ -9,7 +9,7 @@ export default function Footer() {
       {/* Light pre-footer callout that dissolves seamlessly into the dark footer */}
       <section
         data-theme="light"
-        className="bg-bg text-ink pt-20 sm:pt-28 pb-6 px-5 sm:px-8 text-center"
+        className="bg-bg text-ink pt-16 sm:pt-24 pb-4 sm:pb-6 px-5 sm:px-8 text-center"
       >
         <div className="mx-auto max-w-[680px]">
           <p className="label text-ink-3 mb-4">
@@ -41,7 +41,7 @@ export default function Footer() {
       </section>
 
       {/* Seamless animated halftone aurora wave: #f8f7f3 -> #06050d */}
-      <div className="relative h-[220px] sm:h-[290px] bg-bg -mb-px">
+      <div className="relative h-[175px] sm:h-[285px] bg-bg -mb-px">
         <PixelVisual
           scene="footer-aurora"
           label="Animated halftone aurora wave fading into the dark footer"

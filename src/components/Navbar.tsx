@@ -49,7 +49,7 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-3.5 pointer-events-none">
       <div
-        className={`mx-auto max-w-[1100px] h-[54px] pl-3.5 pr-2.5 sm:pl-4 sm:pr-2.5 flex items-center justify-between pointer-events-auto island-nav ${
+        className={`mx-auto max-w-[1100px] h-[48px] sm:h-[54px] pl-3 pr-2 sm:pl-4 sm:pr-2.5 flex items-center justify-between pointer-events-auto island-nav ${
           dark ? "island-nav-dark" : ""
         }`}
       >
@@ -60,12 +60,12 @@ export default function Navbar() {
         >
           {/* Transparent custom sculptural 'A' monogram mark */}
           <svg
-            width="24"
-            height="24"
+            width="22"
+            height="22"
             viewBox="0 0 64 64"
             fill="none"
             aria-hidden="true"
-            className="shrink-0 transition-transform duration-200 group-hover:scale-105"
+            className="shrink-0 sm:w-[24px] sm:h-[24px] transition-transform duration-200 group-hover:scale-105"
           >
             <g transform="translate(32 32) scale(1.22) translate(-32 -30)">
               <path
@@ -88,7 +88,7 @@ export default function Navbar() {
               />
             </g>
           </svg>
-          <span className="font-voice text-[18px] font-medium tracking-[-0.02em]">
+          <span className="font-voice text-[16.5px] sm:text-[18px] font-medium tracking-[-0.02em]">
             {PROFILE.name}
           </span>
           <span

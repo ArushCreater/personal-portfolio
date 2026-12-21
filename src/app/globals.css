@@ -61,8 +61,8 @@ body {
 
 .hero-display {
   font-family: var(--font-voice);
-  font-size: clamp(3.6rem, 9vw, 8.2rem);
-  line-height: 0.94;
+  font-size: clamp(2.85rem, 9.5vw, 8.2rem);
+  line-height: 0.96;
   letter-spacing: -0.035em;
   font-weight: 350;
   font-variation-settings: "opsz" 72;
@@ -86,8 +86,8 @@ body {
 
 .spread-title {
   font-family: var(--font-voice);
-  font-size: clamp(2.1rem, 3.8vw, 3.3rem);
-  line-height: 1.05;
+  font-size: clamp(1.75rem, 3.8vw, 3.2rem);
+  line-height: 1.06;
   letter-spacing: -0.028em;
   font-weight: 380;
 }
@@ -229,6 +229,15 @@ body {
   image-rendering: crisp-edges;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Rounded floating island navbar */
 .island-nav {
   position: relative;
@@ -244,7 +253,7 @@ body {
   inset: 0;
   border-radius: inherit;
   z-index: -1;
-  background-color: rgba(248, 247, 243, 0.84);
+  background-color: rgba(248, 247, 243, 0.93);
   backdrop-filter: blur(26px) saturate(190%) brightness(1.03);
   -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.03);
   box-shadow:
