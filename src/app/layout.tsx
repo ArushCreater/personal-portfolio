@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Instrument_Sans, Newsreader } from "next/font/google";
+import { Geist_Mono, Instrument_Sans, Jacquard_24 } from "next/font/google";
 import "./globals.css";
 
-const newsreader = Newsreader({
+const jacquard = Jacquard_24({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-newsreader",
+  weight: "400",
+  variable: "--font-jacquard",
   display: "swap",
 });
 
@@ -52,9 +52,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${instrumentSans.variable} ${geistMono.variable}`}
+      className={`${jacquard.variable} ${instrumentSans.variable} ${geistMono.variable}`}
     >
-      <body className="font-sans antialiased bg-[#f8f7f3] text-[#14151a]">
+      <body className="font-sans antialiased bg-bg text-ink">
         {children}
       </body>
     </html>
