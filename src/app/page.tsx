@@ -11,8 +11,11 @@ function shortDate(iso: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 }
 
-export default function HomePage() {
-  const posts = getAllPosts().slice(0, 4);
+// New posts from the Obsidian vault show up within a minute or so
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const posts = (await getAllPosts()).slice(0, 4);
 
   return (
     <>

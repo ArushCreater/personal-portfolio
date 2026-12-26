@@ -1,7 +1,7 @@
 import { getAllPosts } from "@/lib/posts";
 import { PROFILE } from "@/data/portfolio";
 
-const SITE_URL = "https://arushdeep.dev";
+const SITE_URL = "https://www.arushsingh.com";
 
 function escapeXml(value: string): string {
   return value
@@ -12,8 +12,10 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
+export const revalidate = 60;
+
 export async function GET() {
-  const posts = getAllPosts();
+  const posts = await getAllPosts();
 
   const itemsXml = posts
     .map(
@@ -42,7 +44,7 @@ ${itemsXml}
   return new Response(rss, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "public, max-age=60",
     },
   });
 }

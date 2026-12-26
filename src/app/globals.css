@@ -521,7 +521,7 @@ body {
 .scene-stage { position: absolute; top: 9%; bottom: 9%; width: 62%; }
 [data-side="left"] .scene-stage { right: 0; }
 [data-side="right"] .scene-stage { left: 0; }
-.scene-words { position: relative; width: min(27rem, 34vw); display: grid; gap: 1.1rem; font-size: 1.125rem; line-height: 1.5; font-weight: 500; }
+.scene-words { position: relative; width: clamp(20rem, 30vw, 40rem); display: grid; gap: 1.1rem; font-size: max(1.125rem, 0.95vw); line-height: 1.5; font-weight: 500; }
 [data-side="right"] .scene-words { justify-self: end; }
 .scene-words .when { font-weight: 600; color: var(--scene-text); margin-top: -0.6rem; }
 .scene-words .fine { font-size: 0.875rem; opacity: 0.78; }
@@ -603,7 +603,7 @@ body {
 }
 .foot-motto { font-family: var(--font-black); font-size: clamp(4rem, 13vw, 13rem); line-height: 0.8; }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .hero h1, .hero .display { font-size: clamp(5rem, 27vw, 12rem); line-height: 0.74; }
   .scene { height: auto; }
   .scene-pin { position: static; height: auto; display: block; padding-block: 9svh 18svh; }

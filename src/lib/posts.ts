@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { cache } from "react";
 import matter from "gray-matter";
 import { renderMarkdown, type RenderedHeading } from "./markdown";
+import { fromObsidian, slugify } from "./obsidian";
+import { readVault } from "./vault";
 
 const POSTS_DIR = path.join(process.cwd(), "content", "posts");
 
@@ -11,7 +14,6 @@ export interface PostMeta {
   date: string;
   summary: string;
   tags: string[];
-  eyebrow: string;
   featured: boolean;
   draft: boolean;
   readingTime: number;
@@ -22,14 +24,9 @@ export interface Post extends PostMeta {
   headings: RenderedHeading[];
 }
 
-function listPostFiles(): string[] {
-  if (!fs.existsSync(POSTS_DIR)) return [];
-  return fs
-    .readdirSync(POSTS_DIR)
-    .filter(
-      (file) =>
-        (file.endsWith(".mdx") || file.endsWith(".md")) && !file.startsWith("_")
-    );
+interface Source extends PostMeta {
+  body: string;
+  images: string[];
 }
 
 function estimateReadingTime(content: string): number {
@@ -42,92 +39,119 @@ function estimateReadingTime(content: string): number {
   return Math.max(1, Math.ceil(words / 220));
 }
 
-function parseMeta(fileName: string): PostMeta {
-  const slug = fileName.replace(/\.(mdx|md)$/, "");
-  const fullPath = path.join(POSTS_DIR, fileName);
-  const raw = fs.readFileSync(fullPath, "utf8");
-  const { data, content } = matter(raw);
-
-  return {
-    slug,
-    title: typeof data.title === "string" ? data.title : slug,
-    date:
-      typeof data.date === "string"
-        ? data.date
-        : data.date instanceof Date
-        ? data.date.toISOString().slice(0, 10)
-        : "2026-01-01",
-    summary: typeof data.summary === "string" ? data.summary : "",
-    tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-    eyebrow:
-      typeof data.eyebrow === "string" ? data.eyebrow : "FIELD NOTE",
-    featured: Boolean(data.featured),
-    draft: Boolean(data.draft),
-    readingTime: estimateReadingTime(content),
-  };
+/** First real paragraph as plain words, for posts without a summary. */
+function firstParagraph(body: string): string {
+  const text = body
+    .replace(/```[\s\S]*?```/g, "")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .find((p) => p && !/^([#>|!-]|\d+\.|\* )/.test(p));
+  if (!text) return "";
+  const plain = text.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "").replace(/\s+/g, " ");
+  return plain.length <= 200 ? plain : `${plain.slice(0, 200).replace(/\s+\S*$/, "")}…`;
 }
 
-export function getAllPosts(includeDrafts = false): PostMeta[] {
-  return listPostFiles()
-    .map(parseMeta)
-    .filter((post) => includeDrafts || !post.draft)
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+const asDate = (v: unknown, fallback: string) => {
+  const s = v instanceof Date ? v.toISOString() : typeof v === "string" ? v.trim() : "";
+  return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : fallback;
+};
+
+const asTags = (v: unknown) =>
+  (Array.isArray(v) ? v : typeof v === "string" ? v.split(/[,\s]+/) : [])
+    .map((t) => String(t).replace(/^#/, "").trim())
+    .filter(Boolean);
+
+interface Raw {
+  file: string;
+  raw: string;
+  modified: string;
 }
 
-export function getAllTags(): string[] {
-  const counts = new Map<string, number>();
-  for (const post of getAllPosts()) {
-    for (const tag of post.tags) {
-      counts.set(tag, (counts.get(tag) ?? 0) + 1);
-    }
+function parse({ file, raw, modified }: Raw, links: Map<string, string>): Source | null {
+  const name = path.basename(file).replace(/\.mdx?$/i, "");
+  try {
+    // The empty options stop gray-matter caching, which would hide a parse error the second time.
+    const { data, content } = matter(raw, {});
+    const { body, images } = fromObsidian(content, links);
+    const title = typeof data.title === "string" && data.title.trim() ? data.title.trim() : name;
+    // Obsidian notes often repeat their title as the first heading
+    const lead = body.trimStart().match(/^# +(.+)\n?/);
+    const text = lead && slugify(lead[1]) === slugify(title) ? body.trimStart().slice(lead[0].length) : body;
+    return {
+      slug: slugify(name),
+      title,
+      date: asDate(data.date, modified),
+      summary: typeof data.summary === "string" && data.summary ? data.summary : firstParagraph(text),
+      tags: asTags(data.tags),
+      featured: data.featured === true,
+      draft: Boolean(data.draft) && data.draft !== "false",
+      readingTime: estimateReadingTime(text),
+      body: text,
+      images,
+    };
+  } catch (e) {
+    // Bad frontmatter could be hiding "draft: true", so the note stays off the site.
+    console.warn(`Skipping ${file}:`, e instanceof Error ? e.message : e);
+    return null;
   }
+}
+
+/** Published posts from this repo and from the Obsidian vault. A vault note wins over a repo post of the same name. */
+const getSources = cache(async (): Promise<Source[]> => {
+  const local: Raw[] = fs.existsSync(POSTS_DIR)
+    ? fs
+        .readdirSync(POSTS_DIR)
+        .filter((f) => /\.mdx?$/.test(f) && !f.startsWith("_"))
+        .map((file) => ({ file, raw: fs.readFileSync(path.join(POSTS_DIR, file), "utf8"), modified: "2026-01-01" }))
+    : [];
+  const { notes } = await readVault();
+  const all = [...local, ...notes.map((n) => ({ file: n.path, raw: n.raw, modified: n.modified }))];
+
+  const collect = (links: Map<string, string>) => {
+    const bySlug = new Map<string, Source>();
+    for (const r of all) {
+      const post = parse(r, links);
+      if (post?.slug) bySlug.set(post.slug, post);
+    }
+    return [...bySlug.values()].filter((p) => !p.draft);
+  };
+  // Two passes: links can only point at posts we already know are public.
+  const links = new Map(collect(new Map()).flatMap((p) => [[p.title.toLowerCase(), p.slug], [p.slug, p.slug]]));
+  for (const r of all) {
+    const name = path.basename(r.file).replace(/\.mdx?$/i, "").toLowerCase();
+    const slug = links.get(slugify(name));
+    if (slug) links.set(name, slug);
+  }
+  return collect(links).sort((a, b) => b.date.localeCompare(a.date));
+});
+
+const toMeta = ({ body: _b, images: _i, ...meta }: Source): PostMeta => meta;
+
+export async function getAllPosts(): Promise<PostMeta[]> {
+  return (await getSources()).map(toMeta);
+}
+
+/** Whether a published post shows this picture. Nothing else in the vault may be served. */
+export async function isPublishedImage(name: string): Promise<boolean> {
+  return (await getSources()).some((p) => p.images.includes(name));
+}
+
+export async function getAllTags(): Promise<string[]> {
+  const counts = new Map<string, number>();
+  for (const post of await getAllPosts()) for (const tag of post.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   return Array.from(counts.entries())
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([tag]) => tag);
 }
 
 export async function getPostBySlug(slug: string): Promise<Post | null> {
-  const candidates = [`${slug}.mdx`, `${slug}.md`];
-  const fileName = candidates.find((name) =>
-    fs.existsSync(path.join(POSTS_DIR, name))
-  );
-  if (!fileName) return null;
-
-  const fullPath = path.join(POSTS_DIR, fileName);
-  const raw = fs.readFileSync(fullPath, "utf8");
-  const { data, content } = matter(raw);
-  const { html, headings } = await renderMarkdown(content);
-
-  return {
-    slug,
-    title: typeof data.title === "string" ? data.title : slug,
-    date:
-      typeof data.date === "string"
-        ? data.date
-        : data.date instanceof Date
-        ? data.date.toISOString().slice(0, 10)
-        : "2026-01-01",
-    summary: typeof data.summary === "string" ? data.summary : "",
-    tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-    eyebrow:
-      typeof data.eyebrow === "string" ? data.eyebrow : "FIELD NOTE",
-    featured: Boolean(data.featured),
-    draft: Boolean(data.draft),
-    readingTime: estimateReadingTime(content),
-    html,
-    headings,
-  };
+  const source = (await getSources()).find((p) => p.slug === slug);
+  if (!source) return null;
+  return { ...toMeta(source), ...(await renderMarkdown(source.body)) };
 }
 
-export function getAdjacentPosts(slug: string): {
-  prev: PostMeta | null;
-  next: PostMeta | null;
-} {
-  const posts = getAllPosts();
+export async function getAdjacentPosts(slug: string): Promise<{ prev: PostMeta | null; next: PostMeta | null }> {
+  const posts = await getAllPosts();
   const idx = posts.findIndex((p) => p.slug === slug);
-  if (idx === -1) return { prev: null, next: null };
-  return {
-    prev: posts[idx + 1] ?? null,
-    next: posts[idx - 1] ?? null,
-  };
+  return idx === -1 ? { prev: null, next: null } : { prev: posts[idx + 1] ?? null, next: posts[idx - 1] ?? null };
 }

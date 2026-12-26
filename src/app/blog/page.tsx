@@ -12,9 +12,11 @@ export const metadata: Metadata = {
     "Notes by Arushdeep Singh on production AI, ML evaluation, home-lab hardware, and building AfterStrike.",
 };
 
-export default function BlogIndexPage() {
-  const posts = getAllPosts();
-  const tags = getAllTags();
+export const revalidate = 60;
+
+export default async function BlogIndexPage() {
+  const posts = await getAllPosts();
+  const tags = await getAllTags();
 
   return (
     <div className="min-h-screen bg-bg text-ink">
@@ -26,7 +28,6 @@ export default function BlogIndexPage() {
       >
         <header className="pb-12 border-b border-line flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-4">
-            <p className="label text-ember-deep">Blog</p>
             <h1 className="page-title text-ink">Writing</h1>
             <p className="text-[16.5px] leading-[1.62] text-ink-2 max-w-[580px]">
               Notes on production AI, machine learning evaluation, home-lab
@@ -35,7 +36,7 @@ export default function BlogIndexPage() {
           </div>
           <Link
             href="/rss.xml"
-            className="inline-flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.06em] px-3 py-2 border border-line-strong rounded-[2px] text-ink-2 hover:text-ink hover:border-ink transition-colors self-start md:self-auto"
+            className="inline-flex items-center gap-2 text-[14px] px-3 py-2 border border-line-strong text-ink-2 hover:text-ink hover:border-ink transition-colors self-start md:self-auto"
           >
             <Rss className="w-3.5 h-3.5" />
             <span>RSS Feed</span>

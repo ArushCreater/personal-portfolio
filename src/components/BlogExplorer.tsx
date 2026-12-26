@@ -52,7 +52,7 @@ export default function BlogExplorer({ posts, tags }: BlogExplorerProps) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search field notes by title, topic, or tag..."
+            placeholder="Search by title or topic"
             className="ff-input ff-input-search"
             aria-label="Search blog posts"
           />
@@ -86,17 +86,16 @@ export default function BlogExplorer({ posts, tags }: BlogExplorerProps) {
           href={`/blog/${featured.slug}`}
           className="group block border border-line bg-raised p-7 sm:p-10 transition-colors hover:border-line-strong"
         >
-          <div className="flex flex-wrap items-center gap-3 font-mono text-[11.5px] uppercase tracking-[0.08em] text-ink-3 mb-4">
+          <div className="flex flex-wrap items-center gap-3 text-[14px] text-ink-3 mb-4">
             <span className="inline-flex items-center gap-2 text-ember-deep">
-              <span className="w-1.5 h-1.5 rounded-full bg-ember" />
-              Featured note
+              Featured
             </span>
             <span>·</span>
             <span>{formatDate(featured.date)}</span>
             <span>·</span>
             <span>{featured.readingTime} min read</span>
           </div>
-          <h2 className="font-voice text-[clamp(1.9rem,3.4vw,2.9rem)] leading-[1.08] tracking-[-0.025em] text-ink group-hover:text-ember-deep transition-colors">
+          <h2 className="font-semibold text-[clamp(1.9rem,3.4vw,2.9rem)] leading-[1.08] tracking-[-0.025em] text-ink group-hover:text-ember-deep transition-colors">
             {featured.title}
           </h2>
           <p className="mt-4 text-[16px] leading-[1.65] text-ink-2 max-w-[680px]">
@@ -107,7 +106,7 @@ export default function BlogExplorer({ posts, tags }: BlogExplorerProps) {
               {featured.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="font-mono text-[11px] px-2 py-0.5 border border-line bg-sunken/70 text-ink-2 rounded-[2px]"
+                  className="text-[14px] px-2 py-0.5 border border-line bg-sunken/70 text-ink-2"
                 >
                   {tag}
                 </span>
@@ -125,7 +124,7 @@ export default function BlogExplorer({ posts, tags }: BlogExplorerProps) {
       <div>
         <div className="flex items-center justify-between pb-3 border-b border-line-strong">
           <span className="label text-ink-3">Index</span>
-          <span className="font-mono text-[12px] text-ink-3">
+          <span className="text-[14px] text-ink-3">
             {filtered.length} {filtered.length === 1 ? "article" : "articles"}
           </span>
         </div>
@@ -148,20 +147,20 @@ export default function BlogExplorer({ posts, tags }: BlogExplorerProps) {
           </div>
         ) : (
           <div>
-            {filtered.map((post, idx) => (
+            {filtered.map((post) => (
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
                 className="group grid grid-cols-1 md:grid-cols-12 gap-4 py-7 border-b border-line transition-colors hover:bg-sunken/40 px-2 -mx-2"
               >
-                <div className="md:col-span-3 flex md:flex-col gap-3 md:gap-1 font-mono text-[12px] text-ink-3 pt-1">
+                <div className="md:col-span-3 flex md:flex-col gap-3 md:gap-1 text-[14px] text-ink-3 pt-1">
                   <span>{formatDate(post.date)}</span>
                   <span className="text-ink-4">
-                    {String(idx + 1).padStart(2, "0")} · {post.readingTime} min read
+                    {post.readingTime} min read
                   </span>
                 </div>
                 <div className="md:col-span-7 space-y-2">
-                  <h3 className="font-voice text-[24px] sm:text-[26px] leading-[1.16] tracking-[-0.02em] text-ink group-hover:text-ember-deep transition-colors">
+                  <h3 className="font-semibold text-[24px] sm:text-[26px] leading-[1.16] tracking-[-0.02em] text-ink group-hover:text-ember-deep transition-colors">
                     {post.title}
                   </h3>
                   <p className="text-[15px] leading-[1.6] text-ink-2">
@@ -171,7 +170,7 @@ export default function BlogExplorer({ posts, tags }: BlogExplorerProps) {
                     {post.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="font-mono text-[11px] px-2 py-0.5 border border-line bg-raised text-ink-3 rounded-[2px]"
+                        className="text-[14px] px-2 py-0.5 border border-line bg-raised text-ink-3"
                       >
                         {tag}
                       </span>

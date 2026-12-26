@@ -26,8 +26,10 @@ function formatDate(iso: string): string {
   });
 }
 
+export const revalidate = 60;
+
 export async function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  return (await getAllPosts()).map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -53,7 +55,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 
-  const { prev, next } = getAdjacentPosts(slug);
+  const { prev, next } = await getAdjacentPosts(slug);
 
   return (
     <div className="min-h-screen bg-bg text-ink">
@@ -70,15 +72,13 @@ export default async function BlogPostPage({ params }: PageProps) {
           <div className="max-w-[780px]">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.06em] text-ink-3 hover:text-ink transition-colors mb-8"
+              className="inline-flex items-center gap-2 text-[14px] text-ink-3 hover:text-ink transition-colors mb-8"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>All posts</span>
             </Link>
 
-            <div className="flex flex-wrap items-center gap-3 font-mono text-[11.5px] uppercase tracking-[0.08em] text-ink-3 mb-4">
-              <span className="text-ember-deep">{post.eyebrow}</span>
-              <span>·</span>
+            <div className="flex flex-wrap items-center gap-3 text-[14px] text-ink-3 mb-4">
               <span>{formatDate(post.date)}</span>
               <span>·</span>
               <span>{post.readingTime} min read</span>
@@ -95,7 +95,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 {post.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="font-mono text-[11px] px-2 py-0.5 rounded-[2px] border border-line bg-raised text-ink-2"
+                    className="text-[14px] px-2 py-0.5 border border-line bg-raised text-ink-2"
                   >
                     {tag}
                   </span>
@@ -131,10 +131,10 @@ export default async function BlogPostPage({ params }: PageProps) {
                 </p>
               </div>
               <Link
-                href="/#journey"
+                href="/"
                 className="link-quiet text-[14px] font-medium text-ink shrink-0"
               >
-                Read my journey
+                More about me
               </Link>
             </div>
           </div>
@@ -148,16 +148,16 @@ export default async function BlogPostPage({ params }: PageProps) {
               <div className="bg-bg p-6">
                 {prev ? (
                   <Link href={`/blog/${prev.slug}`} className="group block">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3">
+                    <span className="inline-flex items-center gap-1.5 text-[14px] text-ink-3">
                       <ArrowLeft className="w-3 h-3" />
                       Older post
                     </span>
-                    <p className="mt-2 font-voice text-[21px] leading-snug text-ink group-hover:text-ember-deep transition-colors">
+                    <p className="mt-2 font-semibold text-[21px] leading-snug text-ink group-hover:text-ember-deep transition-colors">
                       {prev.title}
                     </p>
                   </Link>
                 ) : (
-                  <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-4">
+                  <span className="text-[14px] text-ink-4">
                     End of archive
                   </span>
                 )}
@@ -165,16 +165,16 @@ export default async function BlogPostPage({ params }: PageProps) {
               <div className="bg-bg p-6 sm:text-right">
                 {next ? (
                   <Link href={`/blog/${next.slug}`} className="group block">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3">
+                    <span className="inline-flex items-center gap-1.5 text-[14px] text-ink-3">
                       Newer post
                       <ArrowRight className="w-3 h-3" />
                     </span>
-                    <p className="mt-2 font-voice text-[21px] leading-snug text-ink group-hover:text-ember-deep transition-colors">
+                    <p className="mt-2 font-semibold text-[21px] leading-snug text-ink group-hover:text-ember-deep transition-colors">
                       {next.title}
                     </p>
                   </Link>
                 ) : (
-                  <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-4">
+                  <span className="text-[14px] text-ink-4">
                     Latest post
                   </span>
                 )}

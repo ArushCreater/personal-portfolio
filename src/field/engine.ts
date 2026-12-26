@@ -135,6 +135,9 @@ export function startField(canvas: HTMLCanvasElement, onReady: () => void): Fiel
     dirty = true;
   });
 
+  // Pixels grow with very wide screens, so shapes stay solid
+  const cellSize = () => Math.round((small ? 3 : Math.max(4, canvas.clientWidth / 420)) * dpr);
+
   let W = 0, H = 0, dpr = 1, dirty = true;
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -152,7 +155,7 @@ export function startField(canvas: HTMLCanvasElement, onReady: () => void): Fiel
   const strikeAt = (x: number, y: number) => {
     // Midpoint displacement, then a few forks that die out on the way down.
     const out: number[] = [];
-    const cell = Math.round((small ? 3 : 4) * dpr);
+    const cell = cellSize();
     const run = (x0: number, y0: number, x1: number, y1: number, rough: number, o0: number, o1: number, forks: boolean) => {
       let p = [[x0, y0], [x1, y1]];
       for (let k = 0; k < 6; k++) {
@@ -281,7 +284,7 @@ export function startField(canvas: HTMLCanvasElement, onReady: () => void): Fiel
       }
     }
 
-    const cell = Math.round((small ? 3 : 4) * dpr);
+    const cell = cellSize();
     const time = still ? 12 : (now - t0) / 1000 + 12;
     mouse.x += (mouse.tx - mouse.x) * 0.16;
     mouse.y += (mouse.ty - mouse.y) * 0.16;

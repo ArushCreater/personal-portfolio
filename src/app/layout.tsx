@@ -23,7 +23,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://arushdeep.dev"),
+  metadataBase: new URL("https://www.arushsingh.com"),
   title: {
     default: "Arushdeep Singh | AI Engineer",
     template: "%s · Arushdeep Singh",

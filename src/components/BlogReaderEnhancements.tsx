@@ -62,7 +62,7 @@ export function CopyLinkButton() {
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex items-center gap-1.5 font-mono text-[11.5px] uppercase tracking-[0.06em] px-2.5 py-1 border border-line rounded-[2px] bg-raised text-ink-2 hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
+      className="inline-flex items-center gap-1.5 text-[14px] px-2.5 py-1 border border-line bg-raised text-ink-2 hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
     >
       {copied ? (
         <>
