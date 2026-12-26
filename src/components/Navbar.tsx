@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
+import { PALETTES } from "@/field/palettes";
+import type { SceneName } from "@/field/shaders";
 import { PROFILE } from "@/data/portfolio";
 
 /** Plain words over the page, taking their colour from whatever section is underneath. */
-// The homepage says so itself: when Vercel re-renders it in the background, usePathname isn't "/".
-export default function Navbar({ home = false }: { home?: boolean }) {
+// Pages with a pixel field name the scene they open on. When Vercel re-renders it in the background, usePathname can't be trusted to say which page this is.
+export default function Navbar({ over }: { over?: SceneName }) {
   const pathname = usePathname();
-  const [dark, setDark] = useState(home);
-  const [bg, setBg] = useState(home ? "#0b0c10" : "");
+  const [dark, setDark] = useState(over ? PALETTES[over].dark : false);
+  const [bg, setBg] = useState(over ? PALETTES[over].bg : "");
 
   useEffect(() => {
     const themed = Array.from(document.querySelectorAll<HTMLElement>("[data-theme]"));
@@ -39,7 +41,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
   }, [pathname]);
 
   return (
-    <header className="nav" data-dark={dark} data-solid={!home} style={{ "--nav-bg": bg || undefined } as CSSProperties}>
+    <header className="nav" data-dark={dark} data-solid={!over} style={{ "--nav-bg": bg || undefined } as CSSProperties}>
       <Link href="/" className="nav-name">
         {PROFILE.name}
       </Link>

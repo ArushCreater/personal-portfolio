@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
 import matter from "gray-matter";
+import { GLYPHS } from "@/field/formations";
 import { renderMarkdown, type RenderedHeading } from "./markdown";
 import { fromObsidian, slugify } from "./obsidian";
 import { readVault } from "./vault";
@@ -17,6 +18,8 @@ export interface PostMeta {
   featured: boolean;
   draft: boolean;
   readingTime: number;
+  /** What the pixels draw: a named drawing, or "letter:X" for a framed initial */
+  drawing: string;
 }
 
 export interface Post extends PostMeta {
@@ -86,6 +89,10 @@ function parse({ file, raw, modified }: Raw, links: Map<string, string>): Source
       featured: data.featured === true,
       draft: Boolean(data.draft) && data.draft !== "false",
       readingTime: estimateReadingTime(text),
+      drawing:
+        typeof data.drawing === "string" && Object.hasOwn(GLYPHS, data.drawing)
+          ? data.drawing
+          : `letter:${(slugify(title)[0] ?? "a").toUpperCase()}`,
       body: text,
       images,
     };

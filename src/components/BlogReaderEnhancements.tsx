@@ -1,48 +1,11 @@
 "use client";
 
-import { Check, Link2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export interface TocHeading {
   id: string;
   text: string;
   level: 2 | 3;
-}
-
-export function ReadingProgressBar() {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const update = () => {
-      const el = document.documentElement;
-      const total = el.scrollHeight - el.clientHeight;
-      if (total <= 0) {
-        setProgress(0);
-        return;
-      }
-      setProgress(Math.max(0, Math.min(100, (window.scrollY / total) * 100)));
-    };
-
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-
-  return (
-    <div
-      aria-hidden="true"
-      className="fixed top-0 left-0 right-0 z-[60] h-[2px] bg-transparent pointer-events-none"
-    >
-      <div
-        className="h-full bg-ember transition-[width] duration-75"
-        style={{ width: `${progress}%` }}
-      />
-    </div>
-  );
 }
 
 export function CopyLinkButton() {
@@ -59,22 +22,8 @@ export function CopyLinkButton() {
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      className="inline-flex items-center gap-1.5 text-[14px] px-2.5 py-1 border border-line bg-raised text-ink-2 hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
-    >
-      {copied ? (
-        <>
-          <Check className="w-3.5 h-3.5 text-ember" />
-          <span>Copied</span>
-        </>
-      ) : (
-        <>
-          <Link2 className="w-3.5 h-3.5" />
-          <span>Copy link</span>
-        </>
-      )}
+    <button type="button" onClick={handleCopy} className="copy-link">
+      <span aria-live="polite">{copied ? "Link copied" : "Copy link to this post"}</span>
     </button>
   );
 }
@@ -143,8 +92,8 @@ export function TableOfContents({ headings }: { headings: TocHeading[] }) {
   if (headings.length === 0) return null;
 
   return (
-    <aside className="hidden lg:block sticky top-24 self-start border-l border-line pl-5">
-      <p className="label text-ink-3 mb-4">On this page</p>
+    <aside className="toc">
+      <p>On this page</p>
       <ul className="space-y-2.5">
         {headings.map((heading) => {
           const isActive = heading.id === activeId;

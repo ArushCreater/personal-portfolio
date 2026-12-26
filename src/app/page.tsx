@@ -20,7 +20,7 @@ export default async function HomePage() {
   return (
     <>
       <PixelField />
-      <Navbar home />
+      <Navbar over="night" />
       <main className="home">
         <section
           aria-label="Introduction"

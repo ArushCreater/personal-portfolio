@@ -16,10 +16,11 @@ Put a note in the vault's `Blogs` folder and sync to S3. It appears on the site 
   date: 2026-12-26
   summary: One line for the list and link previews
   tags: [AI, Home Lab]
-  featured: true
+  drawing: home-lab
   ---
   ```
 
+- `drawing` picks the pixel drawing (names are in `GLYPHS`, `src/field/formations.ts`). Without it, the post gets its first letter as a framed initial.
 - Pasted images work. `%% comments %%` are removed. Links to notes that aren't published turn into plain words.
 
 Posts in `content/posts` also work. A vault note with the same file name replaces them.

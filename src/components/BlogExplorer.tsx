@@ -1,193 +1,64 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { sceneVars } from "@/field/palettes";
 import type { PostMeta } from "@/lib/posts";
+import { showGlyph } from "./PixelField";
 
-interface BlogExplorerProps {
-  posts: PostMeta[];
-  tags: string[];
-}
+const SEARCH_FROM = 8; // a search box over a handful of posts is just clutter
 
-function formatDate(iso: string): string {
-  const date = new Date(`${iso}T00:00:00`);
-  return date.toLocaleDateString("en-AU", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
+const formatDate = (iso: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
 
-export default function BlogExplorer({ posts, tags }: BlogExplorerProps) {
+/** Every post, newest first. Pointing at one redraws the pixels as its drawing. */
+export default function BlogExplorer({ posts }: { posts: PostMeta[] }) {
   const [query, setQuery] = useState("");
-  const [activeTag, setActiveTag] = useState<string>("All");
-
-  const filtered = useMemo(() => {
+  const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return posts.filter((post) => {
-      const matchesTag =
-        activeTag === "All" || post.tags.includes(activeTag);
-      const matchesQuery =
-        !q ||
-        post.title.toLowerCase().includes(q) ||
-        post.summary.toLowerCase().includes(q) ||
-        post.tags.some((t) => t.toLowerCase().includes(q));
-      return matchesTag && matchesQuery;
-    });
-  }, [posts, query, activeTag]);
-
-  const featured =
-    activeTag === "All" && !query.trim()
-      ? posts.find((post) => post.featured) ?? posts[0]
-      : null;
+    return posts.filter((p) => !q || [p.title, p.summary, ...p.tags].some((t) => t.toLowerCase().includes(q)));
+  }, [posts, query]);
 
   return (
-    <div className="space-y-12">
-      {/* Search + Tag controls */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        <div className="md:col-span-5 relative">
-          <Search className="w-4 h-4 text-ink-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+    <section
+      aria-label="Writing"
+      data-scene="letter"
+      data-glyph={posts[0]?.drawing}
+      data-theme="dark"
+      className="writing"
+      style={sceneVars("letter")}
+    >
+      <h1>Writing</h1>
+      <div className="writing-stage"><div data-stage /></div>
+      <div className="writing-list">
+        {posts.length >= SEARCH_FROM && (
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by title or topic"
-            className="ff-input ff-input-search"
-            aria-label="Search blog posts"
+            placeholder="Search posts"
+            aria-label="Search posts"
           />
-        </div>
-        <div className="md:col-span-7 flex flex-wrap items-center gap-2 md:justify-end">
-          <button
-            type="button"
-            className="ff-chip"
-            data-active={activeTag === "All"}
-            onClick={() => setActiveTag("All")}
-          >
-            All ({posts.length})
-          </button>
-          {tags.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              className="ff-chip"
-              data-active={activeTag === tag}
-              onClick={() => setActiveTag(tag)}
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Featured post */}
-      {featured && (
-        <Link
-          href={`/blog/${featured.slug}`}
-          className="group block border border-line bg-raised p-7 sm:p-10 transition-colors hover:border-line-strong"
-        >
-          <div className="flex flex-wrap items-center gap-3 text-[14px] text-ink-3 mb-4">
-            <span className="inline-flex items-center gap-2 text-ember-deep">
-              Featured
-            </span>
-            <span>·</span>
-            <span>{formatDate(featured.date)}</span>
-            <span>·</span>
-            <span>{featured.readingTime} min read</span>
-          </div>
-          <h2 className="font-semibold text-[clamp(1.9rem,3.4vw,2.9rem)] leading-[1.08] tracking-[-0.025em] text-ink group-hover:text-ember-deep transition-colors">
-            {featured.title}
-          </h2>
-          <p className="mt-4 text-[16px] leading-[1.65] text-ink-2 max-w-[680px]">
-            {featured.summary}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap gap-1.5">
-              {featured.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="text-[14px] px-2 py-0.5 border border-line bg-sunken/70 text-ink-2"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-ink">
-              Read essay
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </span>
-          </div>
-        </Link>
-      )}
-
-      {/* Chronological hairline index */}
-      <div>
-        <div className="flex items-center justify-between pb-3 border-b border-line-strong">
-          <span className="label text-ink-3">Index</span>
-          <span className="text-[14px] text-ink-3">
-            {filtered.length} {filtered.length === 1 ? "article" : "articles"}
-          </span>
-        </div>
-
-        {filtered.length === 0 ? (
-          <div className="py-16 text-center border-b border-line">
-            <p className="text-[15.5px] text-ink-2">
-              No notes match that filter.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setActiveTag("All");
-              }}
-              className="mt-4 link-quiet text-[14px] font-medium text-ink"
-            >
-              Clear filters
-            </button>
-          </div>
-        ) : (
-          <div>
-            {filtered.map((post) => (
-              <Link
-                key={post.slug}
-                href={`/blog/${post.slug}`}
-                className="group grid grid-cols-1 md:grid-cols-12 gap-4 py-7 border-b border-line transition-colors hover:bg-sunken/40 px-2 -mx-2"
-              >
-                <div className="md:col-span-3 flex md:flex-col gap-3 md:gap-1 text-[14px] text-ink-3 pt-1">
-                  <span>{formatDate(post.date)}</span>
-                  <span className="text-ink-4">
-                    {post.readingTime} min read
-                  </span>
-                </div>
-                <div className="md:col-span-7 space-y-2">
-                  <h3 className="font-semibold text-[24px] sm:text-[26px] leading-[1.16] tracking-[-0.02em] text-ink group-hover:text-ember-deep transition-colors">
-                    {post.title}
-                  </h3>
-                  <p className="text-[15px] leading-[1.6] text-ink-2">
-                    {post.summary}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {post.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-[14px] px-2 py-0.5 border border-line bg-raised text-ink-3"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className="md:col-span-2 flex md:justify-end items-start pt-1.5">
-                  <span className="inline-flex items-center gap-1 text-[13.5px] font-medium text-ink-2 group-hover:text-ink">
-                    Read
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
         )}
+        <ul>
+          {shown.map((p) => (
+            <li key={p.slug}>
+              <Link
+                href={`/blog/${p.slug}`}
+                onPointerEnter={(e) => e.pointerType === "mouse" && showGlyph(p.drawing)}
+                onFocus={() => showGlyph(p.drawing)}
+              >
+                <h2>{p.title}</h2>
+                <p>{p.summary}</p>
+                <p className="post-meta">
+                  <time dateTime={p.date}>{formatDate(p.date)}</time>, {p.readingTime} minute read
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {shown.length === 0 && <p>{posts.length ? `Nothing matches “${query}”.` : "Nothing published yet."}</p>}
       </div>
-    </div>
+    </section>
   );
 }

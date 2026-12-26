@@ -74,6 +74,31 @@ function trace(draw: Draw): [number, number, number][] {
   return out;
 }
 
+/** Text drawn as large as fits, centred on the sheet. */
+const words = (text: string, font: string, w: number, h: number): Draw => (c) => {
+  c.font = `${SIZE * 0.92}px ${font}`;
+  const m = c.measureText(text);
+  const wide = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+  const tall = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  const k = Math.min((SIZE * w) / wide, (SIZE * h) / tall);
+  c.save();
+  c.translate(SIZE / 2, SIZE / 2);
+  c.scale(k, k);
+  c.fillText(text, m.actualBoundingBoxLeft - wide / 2, m.actualBoundingBoxAscent - tall / 2);
+  c.restore();
+};
+
+/** A framed initial, the way a manuscript opens a chapter. */
+const initial = (letter: string, font: string): Draw => (c) => {
+  box(c, 0, 0, SIZE, SIZE, true);
+  c.clearRect(9, 9, SIZE - 18, SIZE - 18);
+  c.lineWidth = 4;
+  c.strokeStyle = RED;
+  c.strokeRect(18, 18, SIZE - 36, SIZE - 36);
+  c.fillStyle = "#000";
+  words(letter, font, 0.7, 0.7)(c);
+};
+
 export function build(name: SceneName, n: number, order: Uint32Array, d: FieldData | null, font: string): Float32Array {
   const out = new Float32Array(n * 4);
   const r = rng(name.length * 977 + name.charCodeAt(0));
@@ -95,16 +120,7 @@ export function build(name: SceneName, n: number, order: Uint32Array, d: FieldDa
       else put(i, ((i * 0.7548776662) % 1) * 2 - 1, 0, Math.pow((i * 0.569840291) % 1, 0.8), 0);
     }
   } else if (name === "answer") {
-    const pts = trace((c) => {
-      c.font = `${SIZE * 0.92}px ${font}`;
-      c.textAlign = "center";
-      c.textBaseline = "alphabetic";
-      const m = c.measureText("42");
-      const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-      const k = Math.min((SIZE * 0.96) / m.width, (SIZE * 0.86) / h);
-      c.setTransform(k, 0, 0, k, SIZE / 2, SIZE / 2 + (h * k) / 2 - m.actualBoundingBoxDescent * k);
-      c.fillText("42", 0, 0);
-    });
+    const pts = trace(words("42", font, 0.96, 0.86));
     for (let i = 0; i < n; i++) {
       if (i < n * 0.6) {
         const p = pts[(i * 7919) % pts.length];
@@ -277,8 +293,9 @@ export const GLYPHS: Record<string, Draw> = {
   },
 };
 
-export function buildGlyph(slug: string, n: number, order: Uint32Array): Float32Array {
-  const pts = trace(GLYPHS[slug] ?? GLYPHS.afterstrike);
+/** `slug` is a drawing from GLYPHS, or "letter:X" for a framed initial. */
+export function buildGlyph(slug: string, n: number, order: Uint32Array, font: string): Float32Array {
+  const pts = trace(slug.startsWith("letter:") ? initial(slug.slice(7), font) : (GLYPHS[slug] ?? GLYPHS.afterstrike));
   const out = new Float32Array(n * 4);
   const r = rng(slug.length * 131);
   for (let i = 0; i < n; i++) {

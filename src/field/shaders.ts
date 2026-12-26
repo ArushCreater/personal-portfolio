@@ -12,6 +12,7 @@ export const SCENE = {
   glyph: 7,
   dust: 8,
   morning: 9,
+  letter: 7, // drawn like a glyph, on the writing pages
 } as const;
 
 export type SceneName = keyof typeof SCENE;
@@ -271,6 +272,7 @@ uniform float uMix;
 uniform vec3 uInk[2];
 uniform vec3 uAccent[2];
 uniform vec3 uMouse;  // x, y, strength
+uniform bool uQuiet;  // keep pixels off the section below, because someone is reading it
 uniform vec4 uShock;  // x, y, age in seconds, unused
 flat out vec3 vCol;
 
@@ -302,7 +304,7 @@ void main(){
   bool lo = below(cell);
   // Halftone: a pixel's brightness is its size, never its opacity.
   float size = floor(uCell * .88 * clamp(shade, 0., 1.) + bayer8(cell) * .6);
-  if (size < 1.) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 0.; vCol = vec3(0); return; }
+  if (size < 1. || (uQuiet && lo)) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 0.; vCol = vec3(0); return; }
   vec2 c = (cell + .5) * uCell + mod(size + uCell, 2.) * .5;
   gl_Position = vec4(c.x / uRes.x * 2. - 1., 1. - c.y / uRes.y * 2., clamp(depth, 0., .99) * 2. - 1., 1.);
   gl_PointSize = size;

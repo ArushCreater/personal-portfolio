@@ -1,10 +1,11 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { PROFILE } from "@/data/portfolio";
 
 /** Footer for the reading pages. The homepage ends on its own morning scene. */
 export default function Footer() {
   return (
-    <footer className="foot">
+    <footer className="foot" data-theme="dark" style={{ "--scene-bg": "#0b0c10" } as CSSProperties}>
       <p className="foot-motto">Inveniam viam</p>
       <ContactLinks />
     </footer>

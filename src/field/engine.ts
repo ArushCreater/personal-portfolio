@@ -88,6 +88,15 @@ export function startField(canvas: HTMLCanvasElement, onReady: () => void): Fiel
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
   const boltBuf = buffer(new Float32Array(3), gl.DYNAMIC_DRAW);
 
+  const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-scene]")).map((el) => ({
+    el,
+    scene: el.dataset.scene as SceneName,
+    stage: el.querySelector<HTMLElement>("[data-stage]") ?? el,
+    hold: el.querySelector<HTMLElement>("[data-hold]"),
+  }));
+  const drawn = (scene: SceneName) => SCENE[scene] === SCENE.glyph;
+  const uses = (scene: SceneName) => sections.some((x) => x.scene === scene);
+
   // Formations. The first is built now, the rest while the visitor reads the hero.
   const font = getComputedStyle(document.documentElement).getPropertyValue("--font-jacquard") || "serif";
   const homes = new Map<string, WebGLBuffer>();
@@ -102,29 +111,30 @@ export function startField(canvas: HTMLCanvasElement, onReady: () => void): Fiel
   const glyph = (slug: string) => {
     const key = `glyph:${slug}`;
     let b = homes.get(key);
-    if (!b) homes.set(key, (b = buffer(buildGlyph(slug, N, order))));
+    if (!b) homes.set(key, (b = buffer(buildGlyph(slug, N, order, font))));
     return b;
   };
-  let glyphFrom = "afterstrike", glyphTo = "afterstrike", glyphAt = -1e9;
+  const firstGlyph = sections.map((x) => x.el.dataset.glyph).find(Boolean) ?? "afterstrike";
+  let glyphFrom = firstGlyph, glyphTo = firstGlyph, glyphAt = -1e9;
 
   let alive = true;
-  home("night");
   const idle = (fn: () => void) =>
     "requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 30);
   Promise.all([
-    loadFieldData().catch(() => null),
+    uses("earth") || uses("australia") ? loadFieldData().catch(() => null) : null,
     document.fonts.load(`100px ${font}`, "42").catch(() => null),
   ]).then(([d]) => {
     if (!alive) return;
     data = d;
-    for (const k of ["earth", "australia", "answer"]) {
+    // Anything drawn before the data or the typeface arrived is redrawn
+    for (const k of [...homes.keys()].filter((k) => /^(earth|australia|answer|glyph:letter:.*)$/.test(k))) {
       const old = homes.get(k);
       if (old) { gl.deleteBuffer(old); homes.delete(k); }
     }
     if (d) years = Int16Array.from({ length: d.auCount }, (_, i) => d.fires[i * 3 + 2]);
     const queue = [
-      ...(["answer", "bridge", "earth", "australia", "card", "flask", "dust"] as SceneName[]).map((s) => () => void home(s)),
-      ...Object.keys(GLYPHS).map((g) => () => void glyph(g)),
+      ...(["answer", "bridge", "earth", "australia", "card", "flask", "dust"] as SceneName[]).filter(uses).map((s) => () => void home(s)),
+      ...(uses("glyph") ? Object.keys(GLYPHS) : []).map((g) => () => void glyph(g)),
     ];
     const next = () => {
       if (!alive) return;
@@ -151,6 +161,8 @@ export function startField(canvas: HTMLCanvasElement, onReady: () => void): Fiel
   let shock = { x: 0, y: 0, at: -1e9 };
   let strike = { n: 0, at: -1e9 };
   let nextStorm = performance.now() + 2600;
+
+  let resting = false; // over a reading section, where there is nothing to draw
 
   const strikeAt = (x: number, y: number) => {
     // Midpoint displacement, then a few forks that die out on the way down.
@@ -188,7 +200,7 @@ export function startField(canvas: HTMLCanvasElement, onReady: () => void): Fiel
   };
   const onLeave = () => { mouse.target = 0; };
   const onClick = (e: MouseEvent) => {
-    if (still || (e.target as Element).closest?.("a,button,input,textarea,[role=dialog]")) return;
+    if (still || resting || (e.target as Element).closest?.("a,button,input,textarea,[role=dialog]")) return;
     if (window.getSelection()?.toString()) return;
     const x = e.clientX * dpr, y = e.clientY * dpr;
     strikeAt(x, y);
@@ -201,17 +213,11 @@ export function startField(canvas: HTMLCanvasElement, onReady: () => void): Fiel
   document.documentElement.addEventListener("pointerleave", onLeave);
   window.addEventListener("click", onClick);
 
-  const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-scene]")).map((el) => ({
-    el,
-    scene: el.dataset.scene as SceneName,
-    stage: el.querySelector<HTMLElement>("[data-stage]") ?? el,
-    hold: el.querySelector<HTMLElement>("[data-hold]"),
-  }));
   const yearEls = document.querySelectorAll<HTMLElement>("[data-fire-year]");
   const countEls = document.querySelectorAll<HTMLElement>("[data-fire-count]");
   // On phones each project keeps a space for its own drawing. On wide screens these have no size.
   const stageOf = (s: (typeof sections)[number], slug: string) => {
-    if (s.scene === "glyph") {
+    if (drawn(s.scene)) {
       const r = s.el.querySelector(`[data-slot="${slug}"]`)?.getBoundingClientRect();
       if (r?.height) return r;
     }
@@ -249,8 +255,10 @@ export function startField(canvas: HTMLCanvasElement, onReady: () => void): Fiel
     const crossing = to > 0 && rects[to].top > 0;
     const from = crossing ? to - 1 : to;
     const edge = crossing ? rects[to].top : -vh;
-    let mix = crossing ? ease(0.1, 0.92, 1 - rects[to].top / vh) : 0;
     const pair = [sections[from], sections[to]];
+    const quiet = crossing && pair[0].scene === "letter" && pair[1].scene === "dust";
+    let mix = crossing ? ease(0.1, quiet ? 0.45 : 0.92, 1 - rects[to].top / vh) : 0;
+    resting = !crossing && pair[0].scene === "dust";
     const prog = [from, to].map((i) => {
       const h = sections[i].hold?.getBoundingClientRect();
       const r = h && h.height > vh ? h : rects[i];
@@ -259,8 +267,8 @@ export function startField(canvas: HTMLCanvasElement, onReady: () => void): Fiel
     if (still) mix = mix > 0.5 ? 1 : 0;
 
     let slug0 = glyphTo;
-    const bufs = pair.map((s) => (s.scene === "glyph" ? glyph(glyphTo) : home(s.scene)));
-    if (!crossing && pair[0].scene === "glyph" && glyphFrom !== glyphTo) {
+    const bufs = pair.map((s) => (drawn(s.scene) ? glyph(glyphTo) : home(s.scene)));
+    if (!crossing && drawn(pair[0].scene) && glyphFrom !== glyphTo) {
       const t = still ? 1 : (now - glyphAt) / 750;
       if (t >= 1) glyphFrom = glyphTo;
       else { slug0 = glyphFrom; bufs[0] = glyph(glyphFrom); mix = Math.max(0.0001, t); }
@@ -340,6 +348,7 @@ export function startField(canvas: HTMLCanvasElement, onReady: () => void): Fiel
     shared(pts);
     world(pts);
     gl.uniform1f(pts.at("uMix"), mix);
+    gl.uniform1i(pts.at("uQuiet"), quiet ? 1 : 0);
     gl.uniform3fv(pts.at("uInk"), colours("ink"));
     gl.uniform3fv(pts.at("uAccent"), colours("accent"));
     gl.uniform3f(pts.at("uMouse"), mouse.x, mouse.y, mouse.on);
@@ -348,7 +357,7 @@ export function startField(canvas: HTMLCanvasElement, onReady: () => void): Fiel
     point(bufs[0], 0, 4);
     point(bufs[1], 1, 4);
     point(seeds, 2, 2);
-    gl.drawArrays(gl.POINTS, 0, drawN);
+    if (!resting) gl.drawArrays(gl.POINTS, 0, drawN);
 
     const boltAge = (now - strike.at) / 1000;
     if (boltAge < 0.6) {
