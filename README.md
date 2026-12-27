@@ -21,6 +21,16 @@ Put a note in the vault's `Blogs` folder and sync to S3. It appears on the site 
   ```
 
 - `drawing` picks the pixel drawing (names are in `GLYPHS`, `src/field/formations.ts`). Without it, the post gets its first letter as a framed initial.
+- A `tally` code block draws counts as squares, one per thing counted. `#` is a heading and `>` a caption:
+
+  ````
+  ```tally
+  # Harmful calls let through
+  In plain sight | Rules 0/12 | Gemma 4/12
+  > One square per call
+  ```
+  ````
+
 - Pasted images work. `%% comments %%` are removed. Links to notes that aren't published turn into plain words.
 
 Posts in `content/posts` also work. A vault note with the same file name replaces them.

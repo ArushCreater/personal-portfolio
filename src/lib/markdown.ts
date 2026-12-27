@@ -4,7 +4,7 @@ import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import rehypeSlug from "rehype-slug";
 import rehypeStringify from "rehype-stringify";
-import { visit } from "unist-util-visit";
+import { SKIP, visit } from "unist-util-visit";
 import { toString } from "hast-util-to-string";
 import { createHighlighter, type Highlighter } from "shiki";
 import type { Element, Root, RootContent } from "hast";
@@ -126,6 +126,73 @@ function rehypeShikiShell() {
   };
 }
 
+const el = (tagName: string, className: string, children: Element["children"] | string, style?: string): Element => ({
+  type: "element",
+  tagName,
+  properties: { ...(className && { className: [className] }), ...(style && { style }) },
+  children: typeof children === "string" ? [{ type: "text", value: children }] : children,
+});
+
+/**
+ * A ```tally block draws counts as rows of squares, one square per thing counted:
+ *   # Heading
+ *   Row name | Series 3/12 | Other series 5/12
+ *   > Caption
+ */
+function tally(source: string): Element {
+  const series: string[] = [];
+  const out: Element[] = [];
+  for (const line of source.split("\n").map((l) => l.trim()).filter(Boolean)) {
+    if (line.startsWith("# ")) out.push(el("p", "tally-title", line.slice(2)));
+    else if (line.startsWith("> ")) out.push(el("figcaption", "", line.slice(2)));
+    else {
+      const [name, ...cells] = line.split("|").map((c) => c.trim());
+      const rows = cells.flatMap((cell) => {
+        const m = cell.match(/^(.+?)\s+(\d+)\/(\d+)$/);
+        if (!m) return [];
+        const [, label, count, of] = m;
+        if (!series.includes(label)) series.push(label);
+        return [
+          el("li", `tally-${series.indexOf(label) + 1}`, [
+            el("span", "", label),
+            el("i", "", [], `--k:${count};--n:${of}`),
+            el("b", "", `${count} of ${of}`),
+          ]),
+        ];
+      });
+      out.push(el("div", "tally-row", [el("p", "", name), el("ul", "", rows)]));
+    }
+  }
+  return el("figure", "tally", out);
+}
+
+/** Tallies, and tables that scroll sideways on their own when they don't fit. */
+function rehypeFigures() {
+  return (tree: Root) => {
+    visit(tree, "element", (node, index, parent) => {
+      if (typeof index !== "number" || !parent) return;
+      if (node.tagName === "pre") {
+        const code = node.children[0];
+        if (code?.type === "element" && String(code.properties.className).includes("language-tally"))
+          parent.children[index] = tally(toString(code));
+      } else if (node.tagName === "table") {
+        let columns = 0;
+        let longest = 0;
+        visit(node, "element", (cell) => {
+          if (cell.tagName === "th") columns++;
+          if (cell.tagName === "td") longest = Math.max(longest, toString(cell).length);
+        });
+        const wrap = el("div", "table-scroll", [node]);
+        wrap.properties.tabIndex = 0;
+        if (columns > 4) wrap.properties.dataFit = "figures";
+        else if (longest > 120) wrap.properties.dataFit = "prose";
+        parent.children[index] = wrap;
+        return SKIP;
+      }
+    });
+  };
+}
+
 export interface RenderedHeading {
   id: string;
   text: string;
@@ -159,6 +226,7 @@ export async function renderMarkdown(source: string): Promise<{
         }
       });
     })
+    .use(rehypeFigures)
     .use(rehypeShikiShell)
     .use(rehypeStringify)
     .process(source);
