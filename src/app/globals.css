@@ -711,7 +711,7 @@ body {
   .post-body { grid-template-columns: minmax(0, 1fr); }
   .toc { display: none; }
   .tally-row { grid-template-columns: minmax(0, 1fr); }
-  .blog-prose .tally li { --s: clamp(9px, 2.4vw, 13px); }
+  .blog-prose .tally li { --s: 9px; }
 
   .hero h1, .hero .display { font-size: clamp(5rem, 27vw, 12rem); line-height: 0.74; }
   .scene { height: auto; }
